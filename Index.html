@@ -1,1862 +1,752 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ChainFlow — Supply Chain Management</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<style>
-  :root {
-    --bg: #0a0c10;
-    --surface: #111318;
-    --surface2: #181b22;
-    --border: #1e2230;
-    --accent: #00e5a0;
-    --accent2: #ff6b35;
-    --accent3: #5b8fff;
-    --accent4: #f7c948;
-    --text: #e8eaf0;
-    --muted: #5a5f72;
-    --danger: #ff4d6d;
-    --success: #00e5a0;
-    --warning: #f7c948;
-    --font-head: 'Syne', sans-serif;
-    --font-mono: 'DM Mono', monospace;
-    --font-body: 'DM Sans', sans-serif;
-    --r: 10px;
-    --r-sm: 6px;
-    --shadow: 0 4px 24px rgba(0,0,0,0.4);
-  }
-
-- { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-background: var(–bg);
-color: var(–text);
-font-family: var(–font-body);
-font-size: 14px;
-min-height: 100vh;
-overflow-x: hidden;
-}
-
-/* ── LOGIN ── */
-#login-screen {
-min-height: 100vh;
-display: flex;
-align-items: center;
-justify-content: center;
-background: var(–bg);
-position: relative;
-overflow: hidden;
-}
-
-.login-bg {
-position: absolute;
-inset: 0;
-background:
-radial-gradient(ellipse 60% 50% at 20% 50%, rgba(0,229,160,0.07) 0%, transparent 70%),
-radial-gradient(ellipse 50% 60% at 80% 30%, rgba(91,143,255,0.07) 0%, transparent 70%);
-}
-
-.login-grid {
-position: absolute;
-inset: 0;
-background-image:
-linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-background-size: 40px 40px;
-}
-
-.login-card {
-position: relative;
-z-index: 2;
-background: var(–surface);
-border: 1px solid var(–border);
-border-radius: 16px;
-padding: 48px 44px;
-width: 420px;
-box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,229,160,0.08);
-animation: fadeUp 0.6s ease;
-}
-
-@keyframes fadeUp {
-from { opacity: 0; transform: translateY(24px); }
-to   { opacity: 1; transform: translateY(0); }
-}
-
-.brand {
-display: flex;
-align-items: center;
-gap: 12px;
-margin-bottom: 32px;
-}
-
-.brand-icon {
-width: 40px; height: 40px;
-background: var(–accent);
-border-radius: 10px;
-display: flex; align-items: center; justify-content: center;
-font-size: 20px;
-}
-
-.brand-name {
-font-family: var(–font-head);
-font-weight: 800;
-font-size: 22px;
-letter-spacing: -0.5px;
-}
-
-.brand-name span { color: var(–accent); }
-
-.login-title {
-font-family: var(–font-head);
-font-size: 26px;
-font-weight: 700;
-margin-bottom: 6px;
-}
-
-.login-sub { color: var(–muted); font-size: 13px; margin-bottom: 32px; }
-
-.form-group { margin-bottom: 18px; }
-
-label {
-display: block;
-font-size: 11px;
-font-family: var(–font-mono);
-text-transform: uppercase;
-letter-spacing: 1px;
-color: var(–muted);
-margin-bottom: 8px;
-}
-
-input, select, textarea {
-width: 100%;
-background: var(–surface2);
-border: 1px solid var(–border);
-border-radius: var(–r-sm);
-padding: 11px 14px;
-color: var(–text);
-font-family: var(–font-body);
-font-size: 14px;
-outline: none;
-transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-input:focus, select:focus, textarea:focus {
-border-color: var(–accent);
-box-shadow: 0 0 0 3px rgba(0,229,160,0.1);
-}
-
-select option { background: var(–surface2); }
-
-.btn {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-gap: 8px;
-padding: 11px 20px;
-border-radius: var(–r-sm);
-border: none;
-cursor: pointer;
-font-family: var(–font-body);
-font-weight: 600;
-font-size: 14px;
-transition: all 0.2s;
-}
-
-.btn-primary {
-background: var(–accent);
-color: #0a0c10;
-width: 100%;
-}
-
-.btn-primary:hover { background: #00c98c; box-shadow: 0 4px 16px rgba(0,229,160,0.3); }
-
-.btn-secondary {
-background: var(–surface2);
-color: var(–text);
-border: 1px solid var(–border);
-}
-
-.btn-secondary:hover { border-color: var(–accent); color: var(–accent); }
-
-.btn-danger { background: rgba(255,77,109,0.15); color: var(–danger); border: 1px solid rgba(255,77,109,0.3); }
-.btn-danger:hover { background: rgba(255,77,109,0.25); }
-
-.btn-sm { padding: 6px 12px; font-size: 12px; }
-
-.login-hint {
-margin-top: 20px;
-text-align: center;
-font-size: 12px;
-color: var(–muted);
-}
-
-.login-hint code {
-font-family: var(–font-mono);
-color: var(–accent);
-background: rgba(0,229,160,0.1);
-padding: 2px 6px;
-border-radius: 4px;
-}
-
-/* ── APP SHELL ── */
-#app { display: none; flex-direction: column; min-height: 100vh; }
-
-.topbar {
-display: flex;
-align-items: center;
-justify-content: space-between;
-padding: 0 28px;
-height: 60px;
-background: var(–surface);
-border-bottom: 1px solid var(–border);
-position: sticky; top: 0; z-index: 100;
-}
-
-.topbar-left { display: flex; align-items: center; gap: 16px; }
-.topbar-brand { font-family: var(–font-head); font-weight: 800; font-size: 18px; }
-.topbar-brand span { color: var(–accent); }
-
-.topbar-tag {
-font-family: var(–font-mono);
-font-size: 10px;
-text-transform: uppercase;
-letter-spacing: 1px;
-color: var(–muted);
-background: var(–surface2);
-padding: 3px 8px;
-border-radius: 4px;
-border: 1px solid var(–border);
-}
-
-.topbar-right { display: flex; align-items: center; gap: 16px; }
-
-.user-chip {
-display: flex; align-items: center; gap: 10px;
-background: var(–surface2);
-border: 1px solid var(–border);
-padding: 6px 14px 6px 8px;
-border-radius: 50px;
-cursor: pointer;
-}
-
-.avatar {
-width: 28px; height: 28px;
-background: var(–accent);
-border-radius: 50%;
-display: flex; align-items: center; justify-content: center;
-font-weight: 700; font-size: 12px; color: #0a0c10;
-font-family: var(–font-head);
-}
-
-.user-name { font-size: 13px; font-weight: 500; }
-
-.logout-btn {
-background: none;
-border: 1px solid var(–border);
-color: var(–muted);
-padding: 6px 12px;
-border-radius: var(–r-sm);
-cursor: pointer;
-font-size: 12px;
-font-family: var(–font-body);
-transition: all 0.2s;
-}
-
-.logout-btn:hover { border-color: var(–danger); color: var(–danger); }
-
-/* NAV */
-.nav {
-display: flex;
-gap: 4px;
-padding: 0 28px;
-background: var(–surface);
-border-bottom: 1px solid var(–border);
-}
-
-.nav-item {
-display: flex; align-items: center; gap: 8px;
-padding: 14px 18px;
-cursor: pointer;
-font-weight: 500;
-font-size: 13px;
-color: var(–muted);
-border-bottom: 2px solid transparent;
-transition: all 0.2s;
-white-space: nowrap;
-background: none; border-top: none; border-left: none; border-right: none;
-font-family: var(–font-body);
-}
-
-.nav-item:hover { color: var(–text); }
-.nav-item.active { color: var(–accent); border-bottom-color: var(–accent); }
-.nav-item .nav-icon { font-size: 16px; }
-
-/* MAIN */
-.main { flex: 1; padding: 28px; overflow-y: auto; }
-
-/* PANELS */
-.panel { display: none; }
-.panel.active { display: block; animation: fadeIn 0.3s ease; }
-
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-/* ── DASHBOARD GRID ── */
-.dash-header {
-display: flex; align-items: center; justify-content: space-between;
-margin-bottom: 24px;
-}
-
-.dash-title { font-family: var(–font-head); font-size: 24px; font-weight: 700; }
-.dash-sub { color: var(–muted); font-size: 13px; margin-top: 2px; }
-
-.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
-
-.kpi-card {
-background: var(–surface);
-border: 1px solid var(–border);
-border-radius: var(–r);
-padding: 20px;
-position: relative;
-overflow: hidden;
-transition: border-color 0.2s;
-}
-
-.kpi-card:hover { border-color: rgba(255,255,255,0.12); }
-
-.kpi-card::before {
-content: ‘’;
-position: absolute;
-top: 0; left: 0; right: 0;
-height: 2px;
-}
-
-.kpi-card.k-green::before { background: var(–accent); }
-.kpi-card.k-orange::before { background: var(–accent2); }
-.kpi-card.k-blue::before { background: var(–accent3); }
-.kpi-card.k-yellow::before { background: var(–accent4); }
-
-.kpi-label {
-font-family: var(–font-mono);
-font-size: 10px;
-text-transform: uppercase;
-letter-spacing: 1px;
-color: var(–muted);
-margin-bottom: 10px;
-}
-
-.kpi-value {
-font-family: var(–font-head);
-font-size: 28px;
-font-weight: 700;
-line-height: 1;
-margin-bottom: 8px;
-}
-
-.kpi-delta {
-font-size: 12px;
-display: flex; align-items: center; gap: 4px;
-}
-
-.kpi-delta.up { color: var(–success); }
-.kpi-delta.down { color: var(–danger); }
-.kpi-delta.neutral { color: var(–muted); }
-
-.kpi-icon {
-position: absolute;
-top: 18px; right: 18px;
-font-size: 28px;
-opacity: 0.15;
-}
-
-/* CHART GRID */
-.chart-grid { display: grid; gap: 16px; }
-.chart-grid-2 { grid-template-columns: 1fr 1fr; }
-.chart-grid-3 { grid-template-columns: 2fr 1fr; }
-
-.chart-card {
-background: var(–surface);
-border: 1px solid var(–border);
-border-radius: var(–r);
-padding: 22px;
-}
-
-.chart-card-header {
-display: flex; align-items: center; justify-content: space-between;
-margin-bottom: 20px;
-}
-
-.chart-card-title {
-font-family: var(–font-head);
-font-size: 14px;
-font-weight: 700;
-letter-spacing: -0.2px;
-}
-
-.chart-wrap { position: relative; height: 220px; }
-.chart-wrap-sm { height: 180px; }
-.chart-wrap-lg { height: 280px; }
-
-/* TABLE */
-.table-card {
-background: var(–surface);
-border: 1px solid var(–border);
-border-radius: var(–r);
-overflow: hidden;
-margin-top: 16px;
-}
-
-.table-card-header {
-display: flex; align-items: center; justify-content: space-between;
-padding: 16px 20px;
-border-bottom: 1px solid var(–border);
-}
-
-.table-card-title { font-family: var(–font-head); font-size: 14px; font-weight: 700; }
-
-.search-bar {
-display: flex; align-items: center; gap: 8px;
-background: var(–surface2);
-border: 1px solid var(–border);
-border-radius: var(–r-sm);
-padding: 7px 12px;
-width: 220px;
-}
-
-.search-bar input {
-background: none;
-border: none;
-padding: 0;
-font-size: 13px;
-width: 100%;
-}
-
-table { width: 100%; border-collapse: collapse; }
-
-thead { background: var(–surface2); }
-
-th {
-text-align: left;
-padding: 12px 16px;
-font-family: var(–font-mono);
-font-size: 10px;
-text-transform: uppercase;
-letter-spacing: 1px;
-color: var(–muted);
-font-weight: 500;
-}
-
-td {
-padding: 13px 16px;
-border-bottom: 1px solid rgba(255,255,255,0.04);
-font-size: 13px;
-vertical-align: middle;
-}
-
-tr:last-child td { border-bottom: none; }
-tr:hover td { background: rgba(255,255,255,0.02); }
-
-/* BADGES */
-.badge {
-display: inline-flex; align-items: center;
-padding: 3px 9px;
-border-radius: 50px;
-font-size: 11px;
-font-weight: 600;
-font-family: var(–font-mono);
-}
-
-.badge-green { background: rgba(0,229,160,0.12); color: var(–accent); }
-.badge-red { background: rgba(255,77,109,0.12); color: var(–danger); }
-.badge-yellow { background: rgba(247,201,72,0.12); color: var(–warning); }
-.badge-blue { background: rgba(91,143,255,0.12); color: var(–accent3); }
-.badge-orange { background: rgba(255,107,53,0.12); color: var(–accent2); }
-.badge-gray { background: rgba(90,95,114,0.2); color: var(–muted); }
-
-/* PROGRESS BAR */
-.progress-wrap { display: flex; align-items: center; gap: 10px; }
-.progress-bar {
-flex: 1; height: 6px;
-background: var(–surface2);
-border-radius: 4px;
-overflow: hidden;
-}
-.progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
-.progress-text { font-size: 12px; font-family: var(–font-mono); color: var(–muted); min-width: 36px; }
-
-/* MODAL */
-.modal-overlay {
-display: none;
-position: fixed; inset: 0;
-background: rgba(0,0,0,0.75);
-z-index: 1000;
-align-items: center;
-justify-content: center;
-backdrop-filter: blur(4px);
-}
-
-.modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
-
-.modal {
-background: var(–surface);
-border: 1px solid var(–border);
-border-radius: 14px;
-padding: 28px;
-width: 520px;
-max-height: 90vh;
-overflow-y: auto;
-box-shadow: var(–shadow);
-animation: scaleIn 0.2s ease;
-}
-
-@keyframes scaleIn {
-from { transform: scale(0.95); opacity: 0; }
-to   { transform: scale(1);    opacity: 1; }
-}
-
-.modal-header {
-display: flex; align-items: center; justify-content: space-between;
-margin-bottom: 24px;
-}
-
-.modal-title { font-family: var(–font-head); font-size: 18px; font-weight: 700; }
-
-.modal-close {
-width: 30px; height: 30px;
-background: var(–surface2);
-border: 1px solid var(–border);
-border-radius: var(–r-sm);
-cursor: pointer;
-display: flex; align-items: center; justify-content: center;
-font-size: 16px;
-color: var(–muted);
-transition: all 0.2s;
-}
-
-.modal-close:hover { color: var(–text); border-color: rgba(255,255,255,0.2); }
-
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
-
-.modal-footer {
-display: flex; justify-content: flex-end; gap: 10px;
-margin-top: 24px; padding-top: 20px;
-border-top: 1px solid var(–border);
-}
-
-/* ALERTS */
-.alert-bar {
-position: fixed; top: 80px; right: 24px;
-z-index: 9999;
-display: flex; flex-direction: column; gap: 8px;
-pointer-events: none;
-}
-
-.alert {
-background: var(–surface);
-border: 1px solid var(–border);
-border-radius: var(–r-sm);
-padding: 12px 16px;
-display: flex; align-items: center; gap: 10px;
-font-size: 13px;
-box-shadow: var(–shadow);
-pointer-events: all;
-animation: slideIn 0.3s ease;
-max-width: 300px;
-}
-
-@keyframes slideIn {
-from { transform: translateX(120%); opacity: 0; }
-to   { transform: translateX(0);    opacity: 1; }
-}
-
-.alert-success { border-color: rgba(0,229,160,0.3); }
-.alert-error   { border-color: rgba(255,77,109,0.3); }
-.alert-icon    { font-size: 16px; }
-
-/* SECTION HEADER */
-.section-header {
-display: flex; align-items: center; justify-content: space-between;
-margin-bottom: 20px;
-}
-
-.section-title { font-family: var(–font-head); font-size: 20px; font-weight: 700; }
-.section-sub { color: var(–muted); font-size: 12px; margin-top: 2px; }
-
-/* REPORT CARD */
-.report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
-
-.report-card {
-background: var(–surface);
-border: 1px solid var(–border);
-border-radius: var(–r);
-padding: 20px;
-cursor: pointer;
-transition: all 0.2s;
-}
-
-.report-card:hover {
-border-color: var(–accent);
-transform: translateY(-2px);
-box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-}
-
-.report-icon { font-size: 28px; margin-bottom: 12px; }
-.report-name { font-family: var(–font-head); font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-.report-desc { color: var(–muted); font-size: 12px; line-height: 1.5; }
-
-/* MINI STAT */
-.mini-stats { display: flex; gap: 16px; margin-bottom: 16px; }
-
-.mini-stat {
-flex: 1;
-background: var(–surface);
-border: 1px solid var(–border);
-border-radius: var(–r-sm);
-padding: 14px 16px;
-text-align: center;
-}
-
-.mini-stat-val { font-family: var(–font-head); font-size: 22px; font-weight: 700; }
-.mini-stat-label { font-size: 11px; color: var(–muted); margin-top: 4px; font-family: var(–font-mono); text-transform: uppercase; letter-spacing: 0.8px; }
-
-/* SCROLLBAR */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(–border); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(–muted); }
-
-/* RESPONSIVE */
-@media (max-width: 900px) {
-.kpi-row { grid-template-columns: repeat(2, 1fr); }
-.chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; }
-.report-grid { grid-template-columns: 1fr 1fr; }
-.form-row { grid-template-columns: 1fr; }
-}
-</style>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ChainFlow | Supply Chain Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --surface2: #181b22;
+      --border: #1e2230;
+      --accent: #00e5a0;
+      --accent2: #ff6b35;
+      --accent3: #5b8fff;
+      --accent4: #f7c948;
+      --text: #e8eaf0;
+      --muted: #5a5f72;
+      --danger: #ff4d6d;
+      --success: #00e5a0;
+      --warning: #f7c948;
+      --font-head: 'Syne', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+      --font-body: 'DM Sans', sans-serif;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Login Screen */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .login-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 20% 50%, rgba(0, 229, 160, 0.07) 0%, transparent 70%),
+                  radial-gradient(ellipse 50% 60% at 80% 30%, rgba(91, 143, 255, 0.07) 0%, transparent 70%);
+    }
+
+    .login-grid {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .login-card {
+      position: relative;
+      z-index: 2;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 229, 160, 0.08);
+      animation: fadeUp 0.6s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      font-family: var(--font-head);
+      color: #0a0c10;
+    }
+
+    .brand-name {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-name span { color: var(--accent); }
+
+    .login-title {
+      font-family: var(--font-head);
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .login-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 32px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 229, 160, 0.1);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0c10;
+      width: 100%;
+    }
+
+    .btn-primary:hover { background: #00c98c; box-shadow: 0 4px 16px rgba(0, 229, 160, 0.3); }
+
+    .btn-secondary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-danger {
+      background: rgba(255, 77, 109, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(255, 77, 109, 0.3);
+    }
+
+    .btn-danger:hover { background: rgba(255, 77, 109, 0.25); }
+
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .login-hint {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .login-hint code {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      background: rgba(0, 229, 160, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* App Layout */
+    #app { display: none; flex-direction: column; min-height: 100vh; }
+
+    /* Topbar - responsive */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 0 20px;
+      min-height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .topbar-brand { font-family: var(--font-head); font-weight: 800; font-size: 18px; }
+    .topbar-brand span { color: var(--accent); }
+    .topbar-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface2);
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .topbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 4px 12px 4px 6px;
+      border-radius: 50px;
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      color: #0a0c10;
+    }
+    .user-name { font-size: 13px; font-weight: 500; }
+    .logout-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* Navigation - fully responsive with horizontal scroll on mobile */
+    .nav-wrapper {
+      position: relative;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      gap: 2px;
+      padding: 0 16px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      white-space: nowrap;
+      scroll-behavior: smooth;
+    }
+    .nav::-webkit-scrollbar {
+      height: 3px;
+    }
+    .nav::-webkit-scrollbar-track {
+      background: var(--surface2);
+    }
+    .nav::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 10px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 13px;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      white-space: nowrap;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: var(--font-body);
+      flex-shrink: 0;
+    }
+    .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.02); }
+    .nav-item.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* Main content */
+    .main { flex: 1; padding: 20px; overflow-y: auto; }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Dashboard grid - fully responsive */
+    .dash-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .dash-title { font-family: var(--font-head); font-size: 22px; font-weight: 700; }
+    @media (max-width: 480px) {
+      .dash-title { font-size: 18px; }
+      .main { padding: 16px; }
+    }
+    .dash-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    .kpi-card:hover { border-color: rgba(255, 255, 255, 0.12); }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+    }
+    .kpi-card.k-green::before { background: var(--accent); }
+    .kpi-card.k-orange::before { background: var(--accent2); }
+    .kpi-card.k-blue::before { background: var(--accent3); }
+    .kpi-card.k-yellow::before { background: var(--accent4); }
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .kpi-value {
+      font-family: var(--font-head);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .kpi-delta { font-size: 11px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .kpi-delta.up { color: var(--success); }
+    .kpi-delta.down { color: var(--danger); }
+
+    /* Charts & tables - responsive */
+    .chart-grid {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .chart-grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .chart-grid-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .chart-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chart-card-title { font-family: var(--font-head); font-size: 14px; font-weight: 700; }
+    .chart-wrap { position: relative; height: 200px; }
+    .chart-wrap-lg { height: 240px; }
+    @media (max-width: 560px) {
+      .chart-wrap, .chart-wrap-lg { height: 180px; }
+    }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+    .table-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      min-width: 160px;
+    }
+    .search-bar input {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 13px;
+      width: 100%;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    thead { background: var(--surface2); }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 12px;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 50px;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+    .badge-green { background: rgba(0, 229, 160, 0.12); color: var(--accent); }
+    .badge-red { background: rgba(255, 77, 109, 0.12); color: var(--danger); }
+    .badge-yellow { background: rgba(247, 201, 72, 0.12); color: var(--warning); }
+    .badge-blue { background: rgba(91, 143, 255, 0.12); color: var(--accent3); }
+    .badge-orange { background: rgba(255, 107, 53, 0.12); color: var(--accent2); }
+    .badge-gray { background: rgba(90, 95, 114, 0.2); color: var(--muted); }
+
+    .progress-wrap { display: flex; align-items: center; gap: 8px; }
+    .progress-bar {
+      flex: 1;
+      height: 5px;
+      background: var(--surface2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+
+    /* Modals */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .modal-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+    .form-row-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 12px; }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Alerts */
+    .alert-bar {
+      position: fixed;
+      top: 70px;
+      right: 16px;
+      left: auto;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: calc(100% - 32px);
+      width: 320px;
+    }
+    .alert {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      pointer-events: all;
+      animation: slideIn 0.2s ease;
+    }
+    .alert-success { border-left: 3px solid var(--success); }
+    .alert-error { border-left: 3px solid var(--danger); }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Reports */
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .report-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .report-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .report-name { font-family: var(--font-head); font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .report-desc { color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+    .mini-stat-val { font-family: var(--font-head); font-size: 20px; font-weight: 700; }
+    .mini-stat-label { font-size: 10px; color: var(--muted); margin-top: 4px; text-transform: uppercase; }
+
+    /* Responsive overrides */
+    @media (max-width: 680px) {
+      .topbar { padding: 8px 16px; }
+      .nav { padding: 0 8px; }
+      .nav-item { padding: 10px 12px; font-size: 12px; }
+      .kpi-value { font-size: 22px; }
+      .kpi-card { padding: 14px; }
+      .btn-sm { padding: 4px 8px; font-size: 11px; }
+      td, th { padding: 8px 10px; }
+      .modal { padding: 16px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .topbar-brand { font-size: 16px; }
+      .user-name { display: none; }
+      .user-chip { padding: 4px 8px; }
+      .alert-bar { width: calc(100% - 32px); right: 16px; left: 16px; top: auto; bottom: 16px; }
+      .alert { font-size: 12px; }
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
 </head>
 <body>
-
-<!-- ════════ LOGIN ════════ -->
 
 <div id="login-screen">
   <div class="login-bg"></div>
   <div class="login-grid"></div>
   <div class="login-card">
-    <div class="brand">
-      <div class="brand-icon">⛓️</div>
-      <div class="brand-name">Chain<span>Flow</span></div>
-    </div>
-    <div class="login-title">Welcome back</div>
-    <div class="login-sub">Sign in to your supply chain dashboard</div>
-    <div class="form-group">
-      <label>Username</label>
-      <input type="text" id="login-user" value="admin" placeholder="Enter username">
-    </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="login-pass" value="admin123" placeholder="Enter password">
-    </div>
-    <div class="form-group">
-      <label>Role</label>
-      <select id="login-role">
-        <option value="admin">Administrator</option>
-        <option value="manager">Supply Manager</option>
-        <option value="viewer">Viewer</option>
-      </select>
-    </div>
-    <button class="btn btn-primary" onclick="doLogin()">Sign In →</button>
-    <div class="login-hint">Demo credentials: <code>admin</code> / <code>admin123</code></div>
+    <div class="brand"><div class="brand-icon">CF</div><div class="brand-name">Chain<span>Flow</span></div></div>
+    <div class="login-title">Access Portal</div>
+    <div class="login-sub">Supply chain command center</div>
+    <div class="form-group"><label>Username</label><input type="text" id="login-user" value="admin"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="login-pass" value="admin123"></div>
+    <div class="form-group"><label>Role</label><select id="login-role"><option value="admin">Administrator</option></select></div>
+    <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
+    <div class="login-hint">Demo: <code>admin / admin123</code></div>
   </div>
 </div>
-
-<!-- ════════ APP ════════ -->
 
 <div id="app">
-  <!-- TOPBAR -->
   <div class="topbar">
-    <div class="topbar-left">
-      <div class="topbar-brand">Chain<span>Flow</span></div>
-      <div class="topbar-tag">SCM v2.0</div>
-    </div>
-    <div class="topbar-right">
-      <div class="user-chip">
-        <div class="avatar" id="user-avatar">A</div>
-        <div class="user-name" id="user-display">Admin</div>
-      </div>
-      <button class="logout-btn" onclick="doLogout()">← Log out</button>
+    <div class="topbar-left"><div class="topbar-brand">Chain<span>Flow</span></div><div class="topbar-tag">SCM v2.0</div></div>
+    <div class="topbar-right"><div class="user-chip"><div class="avatar" id="user-avatar">A</div><div class="user-name" id="user-display">Admin</div></div><button class="logout-btn" onclick="doLogout()">Log out</button></div>
+  </div>
+  <div class="nav-wrapper">
+    <div class="nav" id="nav-container">
+      <button class="nav-item active" onclick="switchTab('inventory')" data-tab="inventory">Inventory Dashboard</button>
+      <button class="nav-item" onclick="switchTab('supplier')" data-tab="supplier">Supplier Dashboard</button>
+      <button class="nav-item" onclick="switchTab('delivery')" data-tab="delivery">Delivery & Orders</button>
+      <button class="nav-item" onclick="switchTab('reports')" data-tab="reports">Reports</button>
     </div>
   </div>
-
-  <!-- NAV -->
-
-  <div class="nav">
-    <button class="nav-item active" onclick="switchTab('inventory')" data-tab="inventory">
-      <span class="nav-icon">📦</span> Inventory Dashboard
-    </button>
-    <button class="nav-item" onclick="switchTab('supplier')" data-tab="supplier">
-      <span class="nav-icon">🏭</span> Supplier Dashboard
-    </button>
-    <button class="nav-item" onclick="switchTab('delivery')" data-tab="delivery">
-      <span class="nav-icon">🚚</span> Delivery & Orders
-    </button>
-    <button class="nav-item" onclick="switchTab('reports')" data-tab="reports">
-      <span class="nav-icon">📊</span> Reports
-    </button>
-  </div>
-
-  <!-- MAIN -->
-
   <div class="main">
-
-```
-<!-- ──────── INVENTORY DASHBOARD ──────── -->
-<div id="tab-inventory" class="panel active">
-  <div class="dash-header">
-    <div>
-      <div class="dash-title">📦 Inventory Dashboard</div>
-      <div class="dash-sub">Real-time stock levels, movements and reorder alerts</div>
+    <div id="tab-inventory" class="panel active">
+      <div class="dash-header"><div><div class="dash-title">Inventory Dashboard</div><div class="dash-sub">Stock levels, valuations & reorder alerts</div></div><button class="btn btn-primary" onclick="openModal('add-inventory-modal')">+ Add Item</button></div>
+      <div class="kpi-row"><div class="kpi-card k-green"><div class="kpi-label">Total SKUs</div><div class="kpi-value" id="kpi-skus">—</div></div><div class="kpi-card k-blue"><div class="kpi-label">Inventory Value</div><div class="kpi-value" id="kpi-inv-value">—</div></div><div class="kpi-card k-yellow"><div class="kpi-label">Low Stock Alerts</div><div class="kpi-value" id="kpi-low-stock">—</div></div><div class="kpi-card k-orange"><div class="kpi-label">Turnover Rate</div><div class="kpi-value">4.2x</div></div></div>
+      <div class="chart-grid chart-grid-3"><div class="chart-card"><div class="chart-card-header"><div class="chart-card-title">Stock by Category</div></div><div class="chart-wrap chart-wrap-lg"><canvas id="chart-stock-bar"></canvas></div></div><div class="chart-card"><div class="chart-card-header"><div class="chart-card-title">Value Distribution</div></div><div class="chart-wrap"><canvas id="chart-stock-doughnut"></canvas></div></div></div>
+      <div class="table-card"><div class="table-card-header"><div class="table-card-title">Inventory Items</div><div class="search-bar"><span>🔍</span><input type="text" placeholder="Search items..." oninput="filterTable('inv-table', this.value)"></div></div><div class="table-responsive"><table><thead><tr><th>SKU</th><th>Item Name</th><th>Category</th><th>Qty</th><th>Reorder</th><th>Status</th><th>Cost</th><th>Location</th><th>Actions</th></tr></thead><tbody id="inv-table"></tbody></table></div></div>
     </div>
-    <button class="btn btn-primary" onclick="openModal('add-inventory-modal')">+ Add Item</button>
-  </div>
-
-  <div class="kpi-row">
-    <div class="kpi-card k-green">
-      <div class="kpi-icon">📦</div>
-      <div class="kpi-label">Total SKUs</div>
-      <div class="kpi-value" id="kpi-skus">—</div>
-      <div class="kpi-delta neutral">Across all warehouses</div>
+    <div id="tab-supplier" class="panel">
+      <div class="dash-header"><div><div class="dash-title">Supplier Dashboard</div><div class="dash-sub">Vendor scorecards & procurement</div></div><button class="btn btn-primary" onclick="openModal('add-supplier-modal')">+ Add Supplier</button></div>
+      <div class="kpi-row"><div class="kpi-card k-green"><div class="kpi-label">Active Suppliers</div><div class="kpi-value" id="kpi-suppliers">—</div></div><div class="kpi-card k-blue"><div class="kpi-label">Avg. Rating</div><div class="kpi-value" id="kpi-avg-rating">—</div></div><div class="kpi-card k-yellow"><div class="kpi-label">Open POs</div><div class="kpi-value" id="kpi-open-pos">—</div></div><div class="kpi-card k-orange"><div class="kpi-label">Spend YTD</div><div class="kpi-value">$1.2M</div></div></div>
+      <div class="chart-grid chart-grid-2"><div class="chart-card"><div class="chart-card-header"><div class="chart-card-title">Performance Radar</div></div><div class="chart-wrap chart-wrap-lg"><canvas id="chart-supplier-radar"></canvas></div></div><div class="chart-card"><div class="chart-card-header"><div class="chart-card-title">Spend by Supplier</div></div><div class="chart-wrap chart-wrap-lg"><canvas id="chart-supplier-spend"></canvas></div></div></div>
+      <div class="table-card"><div class="table-card-header"><div class="table-card-title">Supplier Directory</div><div class="search-bar"><span>🔍</span><input type="text" placeholder="Search suppliers..." oninput="filterTable('supplier-table', this.value)"></div></div><table><thead><tr><th>ID</th><th>Company</th><th>Contact</th><th>Category</th><th>Rating</th><th>Lead Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="supplier-table"></tbody></table></div>
     </div>
-    <div class="kpi-card k-blue">
-      <div class="kpi-icon">💰</div>
-      <div class="kpi-label">Inventory Value</div>
-      <div class="kpi-value" id="kpi-inv-value">—</div>
-      <div class="kpi-delta up">▲ 8.4% vs last month</div>
+    <div id="tab-delivery" class="panel">
+      <div class="dash-header"><div><div class="dash-title">Delivery & Orders</div><div class="dash-sub">Shipment tracking & fulfillment</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-secondary" onclick="openModal('add-order-modal')">+ New Order</button><button class="btn btn-primary" onclick="openModal('add-delivery-modal')">+ Log Delivery</button></div></div>
+      <div class="kpi-row"><div class="kpi-card k-green"><div class="kpi-label">Total Orders</div><div class="kpi-value" id="kpi-orders">—</div></div><div class="kpi-card k-blue"><div class="kpi-label">On-Time Rate</div><div class="kpi-value" id="kpi-ontime">—</div></div><div class="kpi-card k-yellow"><div class="kpi-label">In Transit</div><div class="kpi-value" id="kpi-transit">—</div></div><div class="kpi-card k-orange"><div class="kpi-label">Revenue MTD</div><div class="kpi-value">$284K</div></div></div>
+      <div class="chart-grid chart-grid-2"><div class="chart-card"><div class="chart-card-header"><div class="chart-card-title">Order Volume (30d)</div></div><div class="chart-wrap"><canvas id="chart-order-trend"></canvas></div></div><div class="chart-card"><div class="chart-card-header"><div class="chart-card-title">Status Breakdown</div></div><div class="chart-wrap"><canvas id="chart-order-status"></canvas></div></div></div>
+      <div class="table-card"><div class="table-card-header"><div class="table-card-title">Recent Orders</div><div class="search-bar"><span>🔍</span><input type="text" placeholder="Search orders..." oninput="filterTable('order-table', this.value)"></div></div><table><thead><tr><th>Order ID</th><th>Customer</th><th>Item</th><th>Qty</th><th>Status</th><th>Carrier</th><th>ETA</th><th>Value</th><th>Actions</th></tr></thead><tbody id="order-table"></tbody></table></div>
     </div>
-    <div class="kpi-card k-yellow">
-      <div class="kpi-icon">⚠️</div>
-      <div class="kpi-label">Low Stock Alerts</div>
-      <div class="kpi-value" id="kpi-low-stock">—</div>
-      <div class="kpi-delta down">▼ Needs reorder</div>
-    </div>
-    <div class="kpi-card k-orange">
-      <div class="kpi-icon">🔄</div>
-      <div class="kpi-label">Turnover Rate</div>
-      <div class="kpi-value">4.2x</div>
-      <div class="kpi-delta up">▲ 12% efficiency</div>
-    </div>
-  </div>
-
-  <div class="chart-grid chart-grid-3" style="margin-bottom:16px">
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Stock Levels by Category</div>
-        <span class="badge badge-green">Live</span>
-      </div>
-      <div class="chart-wrap chart-wrap-lg"><canvas id="chart-stock-bar"></canvas></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Category Distribution</div>
-      </div>
-      <div class="chart-wrap"><canvas id="chart-stock-doughnut"></canvas></div>
-    </div>
-  </div>
-
-  <div class="chart-grid chart-grid-2" style="margin-bottom:16px">
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Stock Movement (Last 6 Months)</div>
-      </div>
-      <div class="chart-wrap"><canvas id="chart-stock-line"></canvas></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Warehouse Utilization</div>
-      </div>
-      <div class="chart-wrap"><canvas id="chart-warehouse"></canvas></div>
-    </div>
-  </div>
-
-  <div class="table-card">
-    <div class="table-card-header">
-      <div class="table-card-title">Inventory Items</div>
-      <div style="display:flex;gap:10px;align-items:center">
-        <div class="search-bar">
-          <span>🔍</span>
-          <input type="text" placeholder="Search items..." oninput="filterTable('inv-table', this.value)">
-        </div>
-      </div>
-    </div>
-    <table>
-      <thead><tr>
-        <th>SKU</th><th>Item Name</th><th>Category</th>
-        <th>Qty in Stock</th><th>Reorder Level</th><th>Status</th>
-        <th>Unit Cost</th><th>Location</th><th>Actions</th>
-      </tr></thead>
-      <tbody id="inv-table"></tbody>
-    </table>
-  </div>
-</div>
-
-<!-- ──────── SUPPLIER DASHBOARD ──────── -->
-<div id="tab-supplier" class="panel">
-  <div class="dash-header">
-    <div>
-      <div class="dash-title">🏭 Supplier Dashboard</div>
-      <div class="dash-sub">Manage vendors, performance scores and procurement</div>
-    </div>
-    <button class="btn btn-primary" onclick="openModal('add-supplier-modal')">+ Add Supplier</button>
-  </div>
-
-  <div class="kpi-row">
-    <div class="kpi-card k-green">
-      <div class="kpi-icon">🏭</div>
-      <div class="kpi-label">Active Suppliers</div>
-      <div class="kpi-value" id="kpi-suppliers">—</div>
-      <div class="kpi-delta up">▲ 3 new this quarter</div>
-    </div>
-    <div class="kpi-card k-blue">
-      <div class="kpi-icon">⭐</div>
-      <div class="kpi-label">Avg. Rating</div>
-      <div class="kpi-value" id="kpi-avg-rating">—</div>
-      <div class="kpi-delta up">▲ 0.3 vs Q3</div>
-    </div>
-    <div class="kpi-card k-yellow">
-      <div class="kpi-icon">📋</div>
-      <div class="kpi-label">Open POs</div>
-      <div class="kpi-value" id="kpi-open-pos">—</div>
-      <div class="kpi-delta neutral">Pending confirmation</div>
-    </div>
-    <div class="kpi-card k-orange">
-      <div class="kpi-icon">💸</div>
-      <div class="kpi-label">Spend YTD</div>
-      <div class="kpi-value">$1.2M</div>
-      <div class="kpi-delta down">▼ 4% under budget</div>
-    </div>
-  </div>
-
-  <div class="chart-grid chart-grid-2" style="margin-bottom:16px">
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Supplier Performance Scores</div>
-      </div>
-      <div class="chart-wrap chart-wrap-lg"><canvas id="chart-supplier-radar"></canvas></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Spend by Supplier (Top 6)</div>
-      </div>
-      <div class="chart-wrap chart-wrap-lg"><canvas id="chart-supplier-spend"></canvas></div>
-    </div>
-  </div>
-
-  <div class="chart-grid chart-grid-3" style="margin-bottom:16px">
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Monthly Procurement Volume</div>
-      </div>
-      <div class="chart-wrap"><canvas id="chart-procurement"></canvas></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Supplier by Region</div>
-      </div>
-      <div class="chart-wrap"><canvas id="chart-supplier-region"></canvas></div>
-    </div>
-  </div>
-
-  <div class="table-card">
-    <div class="table-card-header">
-      <div class="table-card-title">Supplier Directory</div>
-      <div class="search-bar">
-        <span>🔍</span>
-        <input type="text" placeholder="Search suppliers..." oninput="filterTable('supplier-table', this.value)">
-      </div>
-    </div>
-    <table>
-      <thead><tr>
-        <th>ID</th><th>Company</th><th>Contact</th><th>Category</th>
-        <th>Rating</th><th>Lead Time</th><th>Status</th><th>Actions</th>
-      </tr></thead>
-      <tbody id="supplier-table"></tbody>
-    </table>
-  </div>
-</div>
-
-<!-- ──────── DELIVERY / ORDER DASHBOARD ──────── -->
-<div id="tab-delivery" class="panel">
-  <div class="dash-header">
-    <div>
-      <div class="dash-title">🚚 Delivery & Orders Dashboard</div>
-      <div class="dash-sub">Track shipments, customer orders and delivery performance</div>
-    </div>
-    <div style="display:flex;gap:10px">
-      <button class="btn btn-secondary" onclick="openModal('add-order-modal')">+ New Order</button>
-      <button class="btn btn-primary" onclick="openModal('add-delivery-modal')">+ Log Delivery</button>
-    </div>
-  </div>
-
-  <div class="kpi-row">
-    <div class="kpi-card k-green">
-      <div class="kpi-icon">📋</div>
-      <div class="kpi-label">Total Orders</div>
-      <div class="kpi-value" id="kpi-orders">—</div>
-      <div class="kpi-delta up">▲ 18% this month</div>
-    </div>
-    <div class="kpi-card k-blue">
-      <div class="kpi-icon">✅</div>
-      <div class="kpi-label">On-Time Rate</div>
-      <div class="kpi-value" id="kpi-ontime">—</div>
-      <div class="kpi-delta up">▲ 94.1% target</div>
-    </div>
-    <div class="kpi-card k-yellow">
-      <div class="kpi-icon">🚢</div>
-      <div class="kpi-label">In Transit</div>
-      <div class="kpi-value" id="kpi-transit">—</div>
-      <div class="kpi-delta neutral">Active shipments</div>
-    </div>
-    <div class="kpi-card k-orange">
-      <div class="kpi-icon">💵</div>
-      <div class="kpi-label">Revenue (MTD)</div>
-      <div class="kpi-value">$284K</div>
-      <div class="kpi-delta up">▲ 21% vs last month</div>
-    </div>
-  </div>
-
-  <div class="chart-grid chart-grid-2" style="margin-bottom:16px">
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Order Volume (Daily — Last 30 Days)</div>
-      </div>
-      <div class="chart-wrap chart-wrap-lg"><canvas id="chart-order-trend"></canvas></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Order Status Breakdown</div>
-      </div>
-      <div class="chart-wrap chart-wrap-lg"><canvas id="chart-order-status"></canvas></div>
-    </div>
-  </div>
-
-  <div class="chart-grid chart-grid-3" style="margin-bottom:16px">
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Delivery Performance by Carrier</div>
-      </div>
-      <div class="chart-wrap"><canvas id="chart-carrier"></canvas></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Delivery Region Split</div>
-      </div>
-      <div class="chart-wrap"><canvas id="chart-region"></canvas></div>
-    </div>
-  </div>
-
-  <div class="table-card">
-    <div class="table-card-header">
-      <div class="table-card-title">Recent Orders</div>
-      <div class="search-bar">
-        <span>🔍</span>
-        <input type="text" placeholder="Search orders..." oninput="filterTable('order-table', this.value)">
-      </div>
-    </div>
-    <table>
-      <thead><tr>
-        <th>Order ID</th><th>Customer</th><th>Item(s)</th>
-        <th>Qty</th><th>Status</th><th>Carrier</th>
-        <th>ETA</th><th>Value</th><th>Actions</th>
-      </tr></thead>
-      <tbody id="order-table"></tbody>
-    </table>
-  </div>
-</div>
-
-<!-- ──────── REPORTS ──────── -->
-<div id="tab-reports" class="panel">
-  <div class="dash-header">
-    <div>
-      <div class="dash-title">📊 Reports & Analytics</div>
-      <div class="dash-sub">Generate and export supply chain reports</div>
-    </div>
-  </div>
-
-  <div class="mini-stats">
-    <div class="mini-stat">
-      <div class="mini-stat-val" style="color:var(--accent)">$2.4M</div>
-      <div class="mini-stat-label">Total Spend YTD</div>
-    </div>
-    <div class="mini-stat">
-      <div class="mini-stat-val" style="color:var(--accent3)">97.2%</div>
-      <div class="mini-stat-label">Fill Rate</div>
-    </div>
-    <div class="mini-stat">
-      <div class="mini-stat-val" style="color:var(--accent4)">3.8 Days</div>
-      <div class="mini-stat-label">Avg Lead Time</div>
-    </div>
-    <div class="mini-stat">
-      <div class="mini-stat-val" style="color:var(--accent2)">$18.40</div>
-      <div class="mini-stat-label">Cost Per Order</div>
-    </div>
-  </div>
-
-  <div class="report-grid">
-    <div class="report-card" onclick="generateReport('inventory')">
-      <div class="report-icon">📦</div>
-      <div class="report-name">Inventory Status Report</div>
-      <div class="report-desc">Current stock levels, reorder needs, and valuation summary across all warehouses.</div>
-    </div>
-    <div class="report-card" onclick="generateReport('supplier')">
-      <div class="report-icon">🏭</div>
-      <div class="report-name">Supplier Performance Report</div>
-      <div class="report-desc">Vendor scorecards, lead times, quality ratings and spend analysis.</div>
-    </div>
-    <div class="report-card" onclick="generateReport('delivery')">
-      <div class="report-icon">🚚</div>
-      <div class="report-name">Delivery & Fulfillment Report</div>
-      <div class="report-desc">On-time delivery rates, carrier performance and shipment volume trends.</div>
-    </div>
-    <div class="report-card" onclick="generateReport('financial')">
-      <div class="report-icon">💰</div>
-      <div class="report-name">Financial Summary Report</div>
-      <div class="report-desc">Procurement costs, order revenue, and gross margin by product category.</div>
-    </div>
-    <div class="report-card" onclick="generateReport('lowstock')">
-      <div class="report-icon">⚠️</div>
-      <div class="report-name">Low Stock Alert Report</div>
-      <div class="report-desc">Items below reorder threshold that require immediate procurement action.</div>
-    </div>
-    <div class="report-card" onclick="generateReport('overview')">
-      <div class="report-icon">📈</div>
-      <div class="report-name">Executive Overview</div>
-      <div class="report-desc">High-level KPIs, quarterly trends, and strategic supply chain health metrics.</div>
-    </div>
-  </div>
-
-  <div class="chart-card" id="report-output" style="display:none;">
-    <div class="chart-card-header">
-      <div class="chart-card-title" id="report-title">Report</div>
-      <button class="btn btn-secondary btn-sm" onclick="printReport()">🖨 Export</button>
-    </div>
-    <div id="report-body"></div>
-  </div>
-
-  <div class="chart-grid chart-grid-2" style="margin-top:16px">
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Monthly Cost vs Revenue</div>
-      </div>
-      <div class="chart-wrap"><canvas id="chart-cost-rev"></canvas></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-card-header">
-        <div class="chart-card-title">Category-wise Spend</div>
-      </div>
-      <div class="chart-wrap"><canvas id="chart-category-spend"></canvas></div>
-    </div>
-  </div>
-</div>
-```
-
-  </div>
-</div>
-
-<!-- ════════ MODALS ════════ -->
-
-<!-- Add Inventory -->
-
-<div class="modal-overlay" id="add-inventory-modal">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title">📦 Add Inventory Item</div>
-      <button class="modal-close" onclick="closeModal('add-inventory-modal')">✕</button>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>SKU Code</label><input type="text" id="inv-sku" placeholder="e.g. SKU-1045"></div>
-      <div class="form-group"><label>Item Name</label><input type="text" id="inv-name" placeholder="Product name"></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Category</label>
-        <select id="inv-cat">
-          <option>Electronics</option><option>Raw Materials</option><option>Packaging</option>
-          <option>Components</option><option>Finished Goods</option><option>Tools</option>
-        </select>
-      </div>
-      <div class="form-group"><label>Warehouse / Location</label><input type="text" id="inv-loc" placeholder="e.g. WH-A Shelf 4"></div>
-    </div>
-    <div class="form-row-3">
-      <div class="form-group"><label>Quantity</label><input type="number" id="inv-qty" placeholder="0"></div>
-      <div class="form-group"><label>Reorder Level</label><input type="number" id="inv-reorder" placeholder="0"></div>
-      <div class="form-group"><label>Unit Cost ($)</label><input type="number" id="inv-cost" placeholder="0.00"></div>
-    </div>
-    <div class="form-group"><label>Notes</label><textarea id="inv-notes" rows="2" placeholder="Optional notes..."></textarea></div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeModal('add-inventory-modal')">Cancel</button>
-      <button class="btn btn-primary" onclick="addInventory()">Add Item</button>
+    <div id="tab-reports" class="panel">
+      <div class="dash-header"><div><div class="dash-title">Reports & Analytics</div><div class="dash-sub">Executive summaries & exportable insights</div></div></div>
+      <div class="mini-stats"><div class="mini-stat"><div class="mini-stat-val" style="color:var(--accent)">$2.4M</div><div class="mini-stat-label">Total Spend YTD</div></div><div class="mini-stat"><div class="mini-stat-val" style="color:var(--accent3)">97.2%</div><div class="mini-stat-label">Fill Rate</div></div><div class="mini-stat"><div class="mini-stat-val" style="color:var(--accent4)">3.8d</div><div class="mini-stat-label">Avg Lead Time</div></div></div>
+      <div class="report-grid"><div class="report-card" onclick="generateReport('inventory')"><div class="report-name">Inventory Status</div><div class="report-desc">Stock levels & valuation</div></div><div class="report-card" onclick="generateReport('supplier')"><div class="report-name">Supplier Performance</div><div class="report-desc">Scorecards & ratings</div></div><div class="report-card" onclick="generateReport('delivery')"><div class="report-name">Delivery Report</div><div class="report-desc">OTIF & carrier metrics</div></div><div class="report-card" onclick="generateReport('financial')"><div class="report-name">Financial Summary</div><div class="report-desc">Costs & revenue</div></div><div class="report-card" onclick="generateReport('lowstock')"><div class="report-name">Low Stock Alert</div><div class="report-desc">Reorder required</div></div><div class="report-card" onclick="generateReport('overview')"><div class="report-name">Executive Overview</div><div class="report-desc">High-level KPIs</div></div></div>
+      <div class="chart-grid chart-grid-2"><div class="chart-card"><div class="chart-card-header"><div class="chart-card-title">Monthly Cost vs Revenue</div></div><div class="chart-wrap"><canvas id="chart-cost-rev"></canvas></div></div><div class="chart-card"><div class="chart-card-header"><div class="chart-card-title">Category Spend</div></div><div class="chart-wrap"><canvas id="chart-category-spend"></canvas></div></div></div>
+      <div class="chart-card" id="report-output" style="display:none; margin-top:16px;"><div class="chart-card-header"><div class="chart-card-title" id="report-title">Report</div><button class="btn btn-secondary btn-sm" onclick="printReport()">Export PDF</button></div><div id="report-body"></div></div>
     </div>
   </div>
 </div>
 
-<!-- Add Supplier -->
-
-<div class="modal-overlay" id="add-supplier-modal">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title">🏭 Add Supplier</div>
-      <button class="modal-close" onclick="closeModal('add-supplier-modal')">✕</button>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Company Name</label><input type="text" id="sup-name" placeholder="Supplier Inc."></div>
-      <div class="form-group"><label>Contact Person</label><input type="text" id="sup-contact" placeholder="Full name"></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Email</label><input type="email" id="sup-email" placeholder="contact@supplier.com"></div>
-      <div class="form-group"><label>Phone</label><input type="text" id="sup-phone" placeholder="+1 555 000 0000"></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Category</label>
-        <select id="sup-cat">
-          <option>Electronics</option><option>Raw Materials</option><option>Packaging</option>
-          <option>Logistics</option><option>Chemicals</option><option>Machinery</option>
-        </select>
-      </div>
-      <div class="form-group"><label>Region</label>
-        <select id="sup-region">
-          <option>North America</option><option>Europe</option><option>Asia-Pacific</option>
-          <option>Latin America</option><option>Middle East</option><option>Africa</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Lead Time (days)</label><input type="number" id="sup-lead" placeholder="7"></div>
-      <div class="form-group"><label>Rating (1–5)</label><input type="number" id="sup-rating" min="1" max="5" placeholder="4"></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeModal('add-supplier-modal')">Cancel</button>
-      <button class="btn btn-primary" onclick="addSupplier()">Add Supplier</button>
-    </div>
-  </div>
-</div>
-
-<!-- Add Order -->
-
-<div class="modal-overlay" id="add-order-modal">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title">📋 New Customer Order</div>
-      <button class="modal-close" onclick="closeModal('add-order-modal')">✕</button>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Customer Name</label><input type="text" id="ord-cust" placeholder="Customer / Company"></div>
-      <div class="form-group"><label>Item(s)</label><input type="text" id="ord-item" placeholder="Product name"></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Quantity</label><input type="number" id="ord-qty" placeholder="1"></div>
-      <div class="form-group"><label>Order Value ($)</label><input type="number" id="ord-val" placeholder="0.00"></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Carrier</label>
-        <select id="ord-carrier">
-          <option>FedEx</option><option>UPS</option><option>DHL</option>
-          <option>USPS</option><option>Maersk</option>
-        </select>
-      </div>
-      <div class="form-group"><label>ETA</label><input type="date" id="ord-eta"></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeModal('add-order-modal')">Cancel</button>
-      <button class="btn btn-primary" onclick="addOrder()">Place Order</button>
-    </div>
-  </div>
-</div>
-
-<!-- Add Delivery -->
-
-<div class="modal-overlay" id="add-delivery-modal">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title">🚚 Log Delivery</div>
-      <button class="modal-close" onclick="closeModal('add-delivery-modal')">✕</button>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Order ID</label><input type="text" id="del-ordid" placeholder="e.g. ORD-1001"></div>
-      <div class="form-group"><label>Tracking Number</label><input type="text" id="del-track" placeholder="1Z999AA10123456784"></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Status</label>
-        <select id="del-status">
-          <option>Dispatched</option><option>In Transit</option><option>Out for Delivery</option>
-          <option>Delivered</option><option>Delayed</option>
-        </select>
-      </div>
-      <div class="form-group"><label>Actual Delivery Date</label><input type="date" id="del-date"></div>
-    </div>
-    <div class="form-group"><label>Notes</label><textarea id="del-notes" rows="2" placeholder="Delivery notes..."></textarea></div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeModal('add-delivery-modal')">Cancel</button>
-      <button class="btn btn-primary" onclick="addDelivery()">Log Delivery</button>
-    </div>
-  </div>
-</div>
-
-<!-- Alert Bar -->
-
+<div class="modal-overlay" id="add-inventory-modal"><div class="modal"><div class="modal-header"><div class="modal-title">Add Inventory Item</div><button class="modal-close" onclick="closeModal('add-inventory-modal')">×</button></div><div class="form-row"><input type="text" id="inv-sku" placeholder="SKU"><input type="text" id="inv-name" placeholder="Item Name"></div><div class="form-row"><select id="inv-cat"><option>Electronics</option><option>Raw Materials</option><option>Packaging</option></select><input type="text" id="inv-loc" placeholder="Location"></div><div class="form-row-3"><input type="number" id="inv-qty" placeholder="Qty"><input type="number" id="inv-reorder" placeholder="Reorder"><input type="number" id="inv-cost" placeholder="Unit Cost"></div><div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('add-inventory-modal')">Cancel</button><button class="btn btn-primary" onclick="addInventory()">Add</button></div></div></div>
+<div class="modal-overlay" id="add-supplier-modal"><div class="modal"><div class="modal-header"><div class="modal-title">Add Supplier</div><button class="modal-close" onclick="closeModal('add-supplier-modal')">×</button></div><div class="form-row"><input type="text" id="sup-name" placeholder="Company"><input type="text" id="sup-contact" placeholder="Contact"></div><div class="form-row"><select id="sup-cat"><option>Electronics</option><option>Raw Materials</option></select><input type="number" id="sup-lead" placeholder="Lead time (days)"></div><div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('add-supplier-modal')">Cancel</button><button class="btn btn-primary" onclick="addSupplier()">Add</button></div></div></div>
+<div class="modal-overlay" id="add-order-modal"><div class="modal"><div class="modal-header"><div class="modal-title">New Order</div><button class="modal-close" onclick="closeModal('add-order-modal')">×</button></div><div class="form-row"><input type="text" id="ord-cust" placeholder="Customer"><input type="text" id="ord-item" placeholder="Item"></div><div class="form-row"><input type="number" id="ord-qty" placeholder="Qty"><input type="number" id="ord-val" placeholder="Value"></div><div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('add-order-modal')">Cancel</button><button class="btn btn-primary" onclick="addOrder()">Place</button></div></div></div>
+<div class="modal-overlay" id="add-delivery-modal"><div class="modal"><div class="modal-header"><div class="modal-title">Log Delivery</div><button class="modal-close" onclick="closeModal('add-delivery-modal')">×</button></div><div class="form-group"><input type="text" id="del-ordid" placeholder="Order ID"></div><select id="del-status"><option>Delivered</option><option>In Transit</option><option>Delayed</option></select><div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('add-delivery-modal')">Cancel</button><button class="btn btn-primary" onclick="addDelivery()">Log</button></div></div></div>
 <div class="alert-bar" id="alert-bar"></div>
 
 <script>
-/* ═══════════════════════════════════════
-   DATA STORE (simulates MySQL DB)
-═══════════════════════════════════════ */
-const DB = {
-  inventory: [
-    { sku:'SKU-1001', name:'Laptop 15"', cat:'Electronics', qty:142, reorder:30, cost:849, loc:'WH-A Shelf 1' },
-    { sku:'SKU-1002', name:'USB-C Hub', cat:'Electronics', qty:28, reorder:50, cost:34.5, loc:'WH-A Shelf 2' },
-    { sku:'SKU-1003', name:'Steel Rods 10mm', cat:'Raw Materials', qty:1200, reorder:200, cost:4.2, loc:'WH-B Zone 3' },
-    { sku:'SKU-1004', name:'Cardboard Box L', cat:'Packaging', qty:15, reorder:100, cost:1.8, loc:'WH-C Bay 1' },
-    { sku:'SKU-1005', name:'PCB Board v3', cat:'Components', qty:340, reorder:80, cost:12.6, loc:'WH-A Shelf 5' },
-    { sku:'SKU-1006', name:'Wireless Mouse', cat:'Electronics', qty:85, reorder:40, cost:22, loc:'WH-A Shelf 3' },
-    { sku:'SKU-1007', name:'Aluminium Sheet', cat:'Raw Materials', qty:450, reorder:100, cost:9.75, loc:'WH-B Zone 1' },
-    { sku:'SKU-1008', name:'Bubble Wrap Roll', cat:'Packaging', qty:22, reorder:60, cost:5.5, loc:'WH-C Bay 2' },
-    { sku:'SKU-1009', name:'Monitor 27"', cat:'Electronics', qty:63, reorder:20, cost:310, loc:'WH-A Shelf 6' },
-    { sku:'SKU-1010', name:'Soldering Kit', cat:'Tools', qty:37, reorder:15, cost:18, loc:'WH-D Tool Room' },
-  ],
-  suppliers: [
-    { id:'SUP-001', name:'TechSource Ltd.', contact:'David Kim', email:'david@techsource.com', phone:'+1 415 555 0100', cat:'Electronics', region:'Asia-Pacific', lead:7, rating:4.8, status:'Active' },
-    { id:'SUP-002', name:'MetalCraft Co.', contact:'Sarah Johnson', email:'sarah@metalcraft.com', phone:'+1 312 555 0212', cat:'Raw Materials', region:'North America', lead:14, rating:4.2, status:'Active' },
-    { id:'SUP-003', name:'PackPro Solutions', contact:'Ali Hassan', email:'ali@packpro.ae', phone:'+971 4 555 0330', cat:'Packaging', region:'Middle East', lead:10, rating:3.9, status:'Active' },
-    { id:'SUP-004', name:'LogiFreight GmbH', contact:'Hans Mueller', email:'hans@logifreight.de', phone:'+49 30 555 0440', cat:'Logistics', region:'Europe', lead:5, rating:4.6, status:'Active' },
-    { id:'SUP-005', name:'ChemBase Inc.', contact:'Maria Garcia', email:'maria@chembase.mx', phone:'+52 55 555 0550', cat:'Chemicals', region:'Latin America', lead:21, rating:3.5, status:'On Hold' },
-    { id:'SUP-006', name:'MachWorks PH', contact:'James Reyes', email:'james@machworks.ph', phone:'+63 2 555 0660', cat:'Machinery', region:'Asia-Pacific', lead:30, rating:4.1, status:'Active' },
-    { id:'SUP-007', name:'ElectraBase EU', contact:'Priya Sharma', email:'priya@electrabase.eu', phone:'+44 20 555 0770', cat:'Electronics', region:'Europe', lead:9, rating:4.5, status:'Active' },
-  ],
-  orders: [
-    { id:'ORD-1001', cust:'Acme Corp', item:'Laptop 15"', qty:10, status:'Delivered', carrier:'FedEx', eta:'2026-05-10', val:8490 },
-    { id:'ORD-1002', cust:'GlobalTech', item:'Monitor 27"', qty:5, status:'In Transit', carrier:'DHL', eta:'2026-05-28', val:1550 },
-    { id:'ORD-1003', cust:'RetailPlus', item:'USB-C Hub x30', qty:30, status:'Processing', carrier:'UPS', eta:'2026-05-30', val:1035 },
-    { id:'ORD-1004', cust:'MegaStores', item:'Wireless Mouse', qty:50, status:'Dispatched', carrier:'FedEx', eta:'2026-05-27', val:1100 },
-    { id:'ORD-1005', cust:'BuildRight Inc', item:'Steel Rods 10mm', qty:500, status:'Delivered', carrier:'Maersk', eta:'2026-05-15', val:2100 },
-    { id:'ORD-1006', cust:'Packery Co.', item:'Cardboard Box L', qty:200, status:'Delayed', carrier:'USPS', eta:'2026-06-02', val:360 },
-    { id:'ORD-1007', cust:'TechHub', item:'PCB Board v3', qty:80, status:'In Transit', carrier:'DHL', eta:'2026-05-29', val:1008 },
-    { id:'ORD-1008', cust:'BuildRight Inc', item:'Aluminium Sheet', qty:100, status:'Processing', carrier:'Maersk', eta:'2026-06-05', val:975 },
-    { id:'ORD-1009', cust:'Acme Corp', item:'Soldering Kit', qty:10, status:'Delivered', carrier:'UPS', eta:'2026-05-18', val:180 },
-    { id:'ORD-1010', cust:'SmartTech', item:'Laptop 15"', qty:3, status:'Dispatched', carrier:'FedEx', eta:'2026-05-27', val:2547 },
-  ]
-};
-
-/* ═══════════════════════════════════════
-   AUTH
-═══════════════════════════════════════ */
-function doLogin() {
-  const u = document.getElementById('login-user').value;
-  const p = document.getElementById('login-pass').value;
-  if (!u || !p) { showAlert('Please fill in all fields', 'error'); return; }
-  if (u === 'admin' && p === 'admin123' || u === 'manager' && p === 'manager123' || u === 'viewer' && p === 'viewer123') {
-    document.getElementById('login-screen').style.display = 'none';
-    const app = document.getElementById('app');
-    app.style.display = 'flex';
-    document.getElementById('user-display').textContent = u.charAt(0).toUpperCase() + u.slice(1);
-    document.getElementById('user-avatar').textContent = u.charAt(0).toUpperCase();
-    showAlert('Welcome back, ' + u + '!', 'success');
-    initAll();
-  } else {
-    showAlert('Invalid credentials. Try admin / admin123', 'error');
-  }
-}
-
-function doLogout() {
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('login-screen').style.display = 'flex';
-  showAlert('Logged out successfully', 'success');
-}
-
-document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
-
-/* ═══════════════════════════════════════
-   NAVIGATION
-═══════════════════════════════════════ */
-function switchTab(tab) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('tab-'+tab).classList.add('active');
-  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
-}
-
-/* ═══════════════════════════════════════
-   MODALS
-═══════════════════════════════════════ */
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-document.querySelectorAll('.modal-overlay').forEach(m => {
-  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
-});
-
-/* ═══════════════════════════════════════
-   ALERTS
-═══════════════════════════════════════ */
-function showAlert(msg, type='success') {
-  const bar = document.getElementById('alert-bar');
-  const el = document.createElement('div');
-  el.className = `alert alert-${type}`;
-  el.innerHTML = `<span class="alert-icon">${type==='success'?'✅':'❌'}</span> ${msg}`;
-  bar.appendChild(el);
-  setTimeout(() => el.remove(), 3500);
-}
-
-/* ═══════════════════════════════════════
-   TABLE FILTER
-═══════════════════════════════════════ */
-function filterTable(tableId, query) {
-  const rows = document.querySelectorAll(`#${tableId} tr`);
-  rows.forEach(r => {
-    r.style.display = r.textContent.toLowerCase().includes(query.toLowerCase()) ? '' : 'none';
-  });
-}
-
-/* ═══════════════════════════════════════
-   INVENTORY
-═══════════════════════════════════════ */
-function renderInventory() {
-  const tb = document.getElementById('inv-table');
-  tb.innerHTML = DB.inventory.map((it, i) => {
-    const isLow = it.qty <= it.reorder;
-    const pct = Math.min(100, (it.qty / (it.reorder * 3)) * 100);
-    const statusBadge = isLow
-      ? `<span class="badge badge-red">Low Stock</span>`
-      : it.qty > it.reorder * 4
-        ? `<span class="badge badge-green">In Stock</span>`
-        : `<span class="badge badge-yellow">Adequate</span>`;
-    const barColor = isLow ? 'var(--danger)' : it.qty > it.reorder*4 ? 'var(--accent)' : 'var(--warning)';
-    return `<tr>
-      <td><code style="font-family:var(--font-mono);font-size:11px;color:var(--accent)">${it.sku}</code></td>
-      <td><strong>${it.name}</strong></td>
-      <td><span class="badge badge-gray">${it.cat}</span></td>
-      <td>
-        <div class="progress-wrap">
-          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${barColor}"></div></div>
-          <span class="progress-text">${it.qty}</span>
-        </div>
-      </td>
-      <td style="color:var(--muted)">${it.reorder}</td>
-      <td>${statusBadge}</td>
-      <td>$${it.cost.toFixed(2)}</td>
-      <td style="color:var(--muted);font-size:12px">${it.loc}</td>
-      <td>
-        <button class="btn btn-secondary btn-sm" onclick="editInventory(${i})">✏ Edit</button>
-        <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="deleteInventory(${i})">🗑</button>
-      </td>
-    </tr>`;
-  }).join('');
-
-  const lowCount = DB.inventory.filter(i => i.qty <= i.reorder).length;
-  const totalVal = DB.inventory.reduce((s, i) => s + i.qty * i.cost, 0);
-  document.getElementById('kpi-skus').textContent = DB.inventory.length;
-  document.getElementById('kpi-inv-value').textContent = '$' + (totalVal/1000).toFixed(1) + 'K';
-  document.getElementById('kpi-low-stock').textContent = lowCount;
-}
-
-function addInventory() {
-  const item = {
-    sku: document.getElementById('inv-sku').value || 'SKU-' + Date.now(),
-    name: document.getElementById('inv-name').value,
-    cat: document.getElementById('inv-cat').value,
-    qty: +document.getElementById('inv-qty').value || 0,
-    reorder: +document.getElementById('inv-reorder').value || 0,
-    cost: +document.getElementById('inv-cost').value || 0,
-    loc: document.getElementById('inv-loc').value || 'Unassigned',
+  const DB = {
+    inventory: [{ sku:'SKU-1001', name:'Laptop 15"', cat:'Electronics', qty:142, reorder:30, cost:849, loc:'WH-A' },{ sku:'SKU-1002', name:'USB-C Hub', cat:'Electronics', qty:28, reorder:50, cost:34.5, loc:'WH-A' },{ sku:'SKU-1003', name:'Steel Rods', cat:'Raw Materials', qty:1200, reorder:200, cost:4.2, loc:'WH-B' },{ sku:'SKU-1004', name:'Cardboard Box', cat:'Packaging', qty:15, reorder:100, cost:1.8, loc:'WH-C' }],
+    suppliers: [{ id:'SUP-001', name:'TechSource', contact:'David Kim', cat:'Electronics', rating:4.8, lead:7, status:'Active' },{ id:'SUP-002', name:'MetalCraft', contact:'Sarah Johnson', cat:'Raw Materials', rating:4.2, lead:14, status:'Active' },{ id:'SUP-003', name:'PackPro', contact:'Ali Hassan', cat:'Packaging', rating:3.9, lead:10, status:'Active' }],
+    orders: [{ id:'ORD-1001', cust:'Acme Corp', item:'Laptop 15"', qty:10, status:'Delivered', carrier:'FedEx', eta:'2026-05-10', val:8490 },{ id:'ORD-1002', cust:'GlobalTech', item:'Monitor', qty:5, status:'In Transit', carrier:'DHL', eta:'2026-05-28', val:1550 }]
   };
-  if (!item.name) { showAlert('Item name is required', 'error'); return; }
-  DB.inventory.push(item);
-  renderInventory();
-  updateInventoryCharts();
-  closeModal('add-inventory-modal');
-  showAlert(`"${item.name}" added to inventory!`);
-}
-
-function deleteInventory(i) {
-  const name = DB.inventory[i].name;
-  DB.inventory.splice(i, 1);
-  renderInventory();
-  updateInventoryCharts();
-  showAlert(`"${name}" removed from inventory`);
-}
-
-function editInventory(i) {
-  const it = DB.inventory[i];
-  const newQty = prompt(`Update quantity for "${it.name}" (current: ${it.qty})`);
-  if (newQty !== null && !isNaN(newQty)) {
-    DB.inventory[i].qty = +newQty;
-    renderInventory();
-    updateInventoryCharts();
-    showAlert(`Quantity updated for "${it.name}"`);
-  }
-}
-
-/* ═══════════════════════════════════════
-   SUPPLIERS
-═══════════════════════════════════════ */
-function renderSuppliers() {
-  const tb = document.getElementById('supplier-table');
-  tb.innerHTML = DB.suppliers.map((s, i) => {
-    const ratingStars = '★'.repeat(Math.floor(s.rating)) + '☆'.repeat(5 - Math.floor(s.rating));
-    const statusBadge = s.status === 'Active' ? `<span class="badge badge-green">Active</span>` : `<span class="badge badge-yellow">On Hold</span>`;
-    return `<tr>
-      <td><code style="font-family:var(--font-mono);font-size:11px;color:var(--accent3)">${s.id}</code></td>
-      <td><strong>${s.name}</strong></td>
-      <td>
-        <div>${s.contact}</div>
-        <div style="color:var(--muted);font-size:11px">${s.email}</div>
-      </td>
-      <td><span class="badge badge-blue">${s.cat}</span></td>
-      <td>
-        <span style="color:var(--accent4)">${ratingStars}</span>
-        <span style="font-family:var(--font-mono);font-size:11px;margin-left:4px">${s.rating}</span>
-      </td>
-      <td style="font-family:var(--font-mono)">${s.lead}d</td>
-      <td>${statusBadge}</td>
-      <td>
-        <button class="btn btn-secondary btn-sm" onclick="editSupplier(${i})">✏ Edit</button>
-        <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="deleteSupplier(${i})">🗑</button>
-      </td>
-    </tr>`;
-  }).join('');
-
-  const active = DB.suppliers.filter(s => s.status === 'Active').length;
-  const avgRating = (DB.suppliers.reduce((s, x) => s + x.rating, 0) / DB.suppliers.length).toFixed(1);
-  document.getElementById('kpi-suppliers').textContent = active;
-  document.getElementById('kpi-avg-rating').textContent = avgRating;
-  document.getElementById('kpi-open-pos').textContent = Math.floor(Math.random() * 5) + 8;
-}
-
-function addSupplier() {
-  const sup = {
-    id: 'SUP-' + String(DB.suppliers.length + 1).padStart(3, '0'),
-    name: document.getElementById('sup-name').value,
-    contact: document.getElementById('sup-contact').value,
-    email: document.getElementById('sup-email').value,
-    phone: document.getElementById('sup-phone').value,
-    cat: document.getElementById('sup-cat').value,
-    region: document.getElementById('sup-region').value,
-    lead: +document.getElementById('sup-lead').value || 7,
-    rating: +document.getElementById('sup-rating').value || 4.0,
-    status: 'Active',
-  };
-  if (!sup.name) { showAlert('Company name is required', 'error'); return; }
-  DB.suppliers.push(sup);
-  renderSuppliers();
-  updateSupplierCharts();
-  closeModal('add-supplier-modal');
-  showAlert(`"${sup.name}" added to supplier directory!`);
-}
-
-function deleteSupplier(i) {
-  const name = DB.suppliers[i].name;
-  DB.suppliers.splice(i, 1);
-  renderSuppliers();
-  updateSupplierCharts();
-  showAlert(`"${name}" removed`);
-}
-
-function editSupplier(i) {
-  const newRating = prompt(`Update rating for "${DB.suppliers[i].name}" (1-5, current: ${DB.suppliers[i].rating})`);
-  if (newRating !== null && !isNaN(newRating) && newRating >= 1 && newRating <= 5) {
-    DB.suppliers[i].rating = +parseFloat(newRating).toFixed(1);
-    renderSuppliers();
-    updateSupplierCharts();
-    showAlert(`Rating updated for "${DB.suppliers[i].name}"`);
-  }
-}
-
-/* ═══════════════════════════════════════
-   ORDERS
-═══════════════════════════════════════ */
-function renderOrders() {
-  const tb = document.getElementById('order-table');
-  tb.innerHTML = DB.orders.map((o, i) => {
-    const statusMap = {
-      'Delivered': 'badge-green', 'In Transit': 'badge-blue',
-      'Dispatched': 'badge-orange', 'Processing': 'badge-gray', 'Delayed': 'badge-red'
-    };
-    return `<tr>
-      <td><code style="font-family:var(--font-mono);font-size:11px;color:var(--accent2)">${o.id}</code></td>
-      <td><strong>${o.cust}</strong></td>
-      <td>${o.item}</td>
-      <td style="font-family:var(--font-mono)">${o.qty}</td>
-      <td><span class="badge ${statusMap[o.status]||'badge-gray'}">${o.status}</span></td>
-      <td style="color:var(--muted)">${o.carrier}</td>
-      <td style="font-family:var(--font-mono);font-size:12px">${o.eta}</td>
-      <td style="color:var(--accent);font-family:var(--font-mono)">$${o.val.toLocaleString()}</td>
-      <td>
-        <button class="btn btn-secondary btn-sm" onclick="updateOrderStatus(${i})">↻ Status</button>
-        <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="deleteOrder(${i})">🗑</button>
-      </td>
-    </tr>`;
-  }).join('');
-
-  const delivered = DB.orders.filter(o => o.status === 'Delivered').length;
-  const inTransit = DB.orders.filter(o => o.status === 'In Transit' || o.status === 'Dispatched').length;
-  document.getElementById('kpi-orders').textContent = DB.orders.length;
-  document.getElementById('kpi-ontime').textContent = Math.round((delivered / DB.orders.length) * 100) + '%';
-  document.getElementById('kpi-transit').textContent = inTransit;
-}
-
-function addOrder() {
-  const ord = {
-    id: 'ORD-' + String(1010 + DB.orders.length + 1),
-    cust: document.getElementById('ord-cust').value,
-    item: document.getElementById('ord-item').value,
-    qty: +document.getElementById('ord-qty').value || 1,
-    val: +document.getElementById('ord-val').value || 0,
-    carrier: document.getElementById('ord-carrier').value,
-    eta: document.getElementById('ord-eta').value || '2026-06-01',
-    status: 'Processing',
-  };
-  if (!ord.cust) { showAlert('Customer name is required', 'error'); return; }
-  DB.orders.push(ord);
-  renderOrders();
-  updateOrderCharts();
-  closeModal('add-order-modal');
-  showAlert(`Order ${ord.id} created for ${ord.cust}!`);
-}
-
-function addDelivery() {
-  const ordId = document.getElementById('del-ordid').value;
-  const status = document.getElementById('del-status').value;
-  const idx = DB.orders.findIndex(o => o.id === ordId);
-  if (idx >= 0) {
-    DB.orders[idx].status = status;
-    renderOrders();
-    updateOrderCharts();
-    closeModal('add-delivery-modal');
-    showAlert(`Delivery logged — ${ordId} is now "${status}"`);
-  } else {
-    showAlert(`Order ID "${ordId}" not found`, 'error');
-  }
-}
-
-function updateOrderStatus(i) {
-  const statuses = ['Processing', 'Dispatched', 'In Transit', 'Out for Delivery', 'Delivered', 'Delayed'];
-  const cur = DB.orders[i].status;
-  const next = statuses[(statuses.indexOf(cur) + 1) % statuses.length];
-  DB.orders[i].status = next;
-  renderOrders();
-  updateOrderCharts();
-  showAlert(`${DB.orders[i].id} → ${next}`);
-}
-
-function deleteOrder(i) {
-  const id = DB.orders[i].id;
-  DB.orders.splice(i, 1);
-  renderOrders();
-  updateOrderCharts();
-  showAlert(`Order ${id} removed`);
-}
-
-/* ═══════════════════════════════════════
-   CHART CONFIG HELPERS
-═══════════════════════════════════════ */
-const chartDefaults = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: { legend: { labels: { color: '#8891a8', font: { family: 'DM Mono', size: 11 }, boxWidth: 12 } }, tooltip: { backgroundColor: '#181b22', titleColor: '#e8eaf0', bodyColor: '#8891a8', borderColor: '#1e2230', borderWidth: 1 } },
-  scales: {
-    x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#5a5f72', font: { family: 'DM Mono', size: 10 } } },
-    y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#5a5f72', font: { family: 'DM Mono', size: 10 } } }
-  }
-};
-
-const CHARTS = {};
-function makeChart(id, type, data, opts={}) {
-  if (CHARTS[id]) CHARTS[id].destroy();
-  const ctx = document.getElementById(id);
-  if (!ctx) return;
-  CHARTS[id] = new Chart(ctx, { type, data, options: { ...chartDefaults, ...opts } });
-  return CHARTS[id];
-}
-
-/* ═══════════════════════════════════════
-   INVENTORY CHARTS
-═══════════════════════════════════════ */
-function buildInventoryCharts() {
-  const cats = [...new Set(DB.inventory.map(i => i.cat))];
-  const catQty = cats.map(c => DB.inventory.filter(i => i.cat === c).reduce((s, i) => s + i.qty, 0));
-  const catVal = cats.map(c => DB.inventory.filter(i => i.cat === c).reduce((s, i) => s + i.qty * i.cost, 0));
-  const colors = ['#00e5a0','#5b8fff','#f7c948','#ff6b35','#ff4d6d','#a78bfa'];
-
-  makeChart('chart-stock-bar', 'bar', {
-    labels: cats,
-    datasets: [
-      { label: 'Qty in Stock', data: catQty, backgroundColor: cats.map((_,i) => colors[i%colors.length]+'99'), borderColor: cats.map((_,i) => colors[i%colors.length]), borderWidth: 2, borderRadius: 6 },
-    ]
-  }, { plugins: { ...chartDefaults.plugins, legend: { display: false } }, scales: chartDefaults.scales });
-
-  makeChart('chart-stock-doughnut', 'doughnut', {
-    labels: cats,
-    datasets: [{ data: catVal.map(v => Math.round(v)), backgroundColor: colors.slice(0, cats.length), borderColor: '#111318', borderWidth: 3, hoverOffset: 8 }]
-  }, { plugins: { legend: { position: 'right', labels: { color: '#8891a8', font: { family: 'DM Mono', size: 11 }, boxWidth: 12 } } }, scales: {} });
-
-  const months = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'];
-  makeChart('chart-stock-line', 'line', {
-    labels: months,
-    datasets: [
-      { label: 'Stock In', data: [820,950,1100,880,1320,1450], borderColor: '#00e5a0', backgroundColor: 'rgba(0,229,160,0.08)', fill: true, tension: 0.4, pointBackgroundColor: '#00e5a0', pointRadius: 4 },
-      { label: 'Stock Out', data: [680,720,900,760,1100,1200], borderColor: '#ff6b35', backgroundColor: 'rgba(255,107,53,0.08)', fill: true, tension: 0.4, pointBackgroundColor: '#ff6b35', pointRadius: 4 },
-    ]
-  });
-
-  makeChart('chart-warehouse', 'bar', {
-    labels: ['WH-A', 'WH-B', 'WH-C', 'WH-D'],
-    datasets: [
-      { label: 'Used (%)', data: [72, 58, 41, 30], backgroundColor: '#5b8fff99', borderColor: '#5b8fff', borderWidth: 2, borderRadius: 6 },
-      { label: 'Free (%)', data: [28, 42, 59, 70], backgroundColor: '#1e223088', borderColor: '#1e2230', borderWidth: 1, borderRadius: 6 },
-    ]
-  });
-}
-
-function updateInventoryCharts() { buildInventoryCharts(); }
-
-/* ═══════════════════════════════════════
-   SUPPLIER CHARTS
-═══════════════════════════════════════ */
-function buildSupplierCharts() {
-  const top5 = DB.suppliers.slice(0, 5);
-  const spendData = [320, 240, 190, 150, 130, 110];
-  const spendLabels = DB.suppliers.slice(0, 6).map(s => s.name.split(' ')[0]);
-  const colors = ['#00e5a0','#5b8fff','#f7c948','#ff6b35','#ff4d6d','#a78bfa'];
-
-  makeChart('chart-supplier-radar', 'radar', {
-    labels: ['Quality', 'Reliability', 'Price', 'Lead Time', 'Communication', 'Compliance'],
-    datasets: top5.map((s, i) => ({
-      label: s.name.split(' ')[0],
-      data: [
-        s.rating * 20, Math.random()*20+60, Math.random()*25+55,
-        Math.random()*20+65, Math.random()*20+60, Math.random()*15+70
-      ],
-      borderColor: colors[i],
-      backgroundColor: colors[i]+'22',
-      pointBackgroundColor: colors[i],
-      borderWidth: 2,
-    }))
-  }, {
-    scales: {
-      r: {
-        grid: { color: 'rgba(255,255,255,0.06)' },
-        ticks: { color: '#5a5f72', backdropColor: 'transparent', font: { family: 'DM Mono', size: 9 } },
-        pointLabels: { color: '#8891a8', font: { family: 'DM Sans', size: 11 } },
-        min: 0, max: 100
-      }
-    }
-  });
-
-  makeChart('chart-supplier-spend', 'bar', {
-    labels: spendLabels,
-    datasets: [{ label: 'Spend ($K)', data: spendData, backgroundColor: colors.map(c => c+'99'), borderColor: colors, borderWidth: 2, borderRadius: 6 }]
-  }, { plugins: { ...chartDefaults.plugins, legend: { display: false } }, scales: chartDefaults.scales });
-
-  const months = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'];
-  makeChart('chart-procurement', 'line', {
-    labels: months,
-    datasets: [
-      { label: 'POs Issued', data: [28, 32, 27, 35, 42, 38], borderColor: '#5b8fff', backgroundColor: 'rgba(91,143,255,0.08)', fill: true, tension: 0.4, pointBackgroundColor: '#5b8fff', pointRadius: 4 },
-      { label: 'POs Fulfilled', data: [24, 30, 25, 33, 39, 36], borderColor: '#00e5a0', backgroundColor: 'rgba(0,229,160,0.08)', fill: true, tension: 0.4, pointBackgroundColor: '#00e5a0', pointRadius: 4 },
-    ]
-  });
-
-  const regionCounts = {};
-  DB.suppliers.forEach(s => { regionCounts[s.region] = (regionCounts[s.region]||0) + 1; });
-  makeChart('chart-supplier-region', 'pie', {
-    labels: Object.keys(regionCounts),
-    datasets: [{ data: Object.values(regionCounts), backgroundColor: colors.slice(0, Object.keys(regionCounts).length), borderColor: '#111318', borderWidth: 3 }]
-  }, { plugins: { legend: { position: 'right', labels: { color: '#8891a8', font: { family: 'DM Mono', size: 10 }, boxWidth: 10 } } }, scales: {} });
-}
-
-function updateSupplierCharts() { buildSupplierCharts(); }
-
-/* ═══════════════════════════════════════
-   ORDER CHARTS
-═══════════════════════════════════════ */
-function buildOrderCharts() {
-  const days = Array.from({length: 30}, (_, i) => {
-    const d = new Date('2026-04-27');
-    d.setDate(d.getDate() + i);
-    return d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
-  });
-  const vol = days.map(() => Math.floor(Math.random()*15 + 5));
-
-  makeChart('chart-order-trend', 'line', {
-    labels: days.filter((_, i) => i % 3 === 0),
-    datasets: [{ label: 'Orders', data: vol.filter((_, i) => i % 3 === 0), borderColor: '#ff6b35', backgroundColor: 'rgba(255,107,53,0.08)', fill: true, tension: 0.4, pointBackgroundColor: '#ff6b35', pointRadius: 3 }]
-  });
-
-  const statusCounts = {};
-  DB.orders.forEach(o => { statusCounts[o.status] = (statusCounts[o.status]||0) + 1; });
-  const stColors = { 'Delivered':'#00e5a0','In Transit':'#5b8fff','Dispatched':'#ff6b35','Processing':'#8891a8','Delayed':'#ff4d6d' };
-  makeChart('chart-order-status', 'doughnut', {
-    labels: Object.keys(statusCounts),
-    datasets: [{ data: Object.values(statusCounts), backgroundColor: Object.keys(statusCounts).map(k => stColors[k]||'#8891a8'), borderColor: '#111318', borderWidth: 3, hoverOffset: 8 }]
-  }, { plugins: { legend: { position: 'right', labels: { color: '#8891a8', font: { family: 'DM Mono', size: 11 }, boxWidth: 12 } } }, scales: {} });
-
-  makeChart('chart-carrier', 'bar', {
-    labels: ['FedEx','DHL','UPS','Maersk','USPS'],
-    datasets: [
-      { label: 'On Time', data: [38, 28, 22, 15, 10], backgroundColor: '#00e5a099', borderColor: '#00e5a0', borderWidth: 2, borderRadius: 6 },
-      { label: 'Delayed', data: [4, 3, 2, 3, 2], backgroundColor: '#ff4d6d88', borderColor: '#ff4d6d', borderWidth: 2, borderRadius: 6 },
-    ]
-  });
-
-  makeChart('chart-region', 'pie', {
-    labels: ['East US', 'West US', 'Europe', 'APAC', 'LATAM'],
-    datasets: [{ data: [32, 25, 20, 15, 8], backgroundColor: ['#00e5a0','#5b8fff','#f7c948','#ff6b35','#a78bfa'], borderColor: '#111318', borderWidth: 3 }]
-  }, { plugins: { legend: { position: 'right', labels: { color: '#8891a8', font: { family: 'DM Mono', size: 10 }, boxWidth: 10 } } }, scales: {} });
-}
-
-function updateOrderCharts() { buildOrderCharts(); }
-
-/* ═══════════════════════════════════════
-   REPORT CHARTS
-═══════════════════════════════════════ */
-function buildReportCharts() {
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
-  makeChart('chart-cost-rev', 'bar', {
-    labels: months,
-    datasets: [
-      { label: 'Revenue ($K)', data: [210, 185, 240, 268, 295, 284], backgroundColor: '#00e5a099', borderColor: '#00e5a0', borderWidth: 2, borderRadius: 6 },
-      { label: 'Cost ($K)', data: [158, 140, 175, 192, 210, 195], backgroundColor: '#5b8fff88', borderColor: '#5b8fff', borderWidth: 2, borderRadius: 6 },
-    ]
-  });
-
-  makeChart('chart-category-spend', 'bar', {
-    labels: ['Electronics', 'Raw Mats', 'Packaging', 'Logistics', 'Chemicals', 'Machinery'],
-    datasets: [{ label: 'Spend ($K)', data: [480, 320, 85, 140, 95, 80], backgroundColor: ['#00e5a0','#5b8fff','#f7c948','#ff6b35','#ff4d6d','#a78bfa'].map(c=>c+'99'), borderColor: ['#00e5a0','#5b8fff','#f7c948','#ff6b35','#ff4d6d','#a78bfa'], borderWidth: 2, borderRadius: 6 }]
-  }, { plugins: { ...chartDefaults.plugins, legend: { display: false } }, scales: chartDefaults.scales });
-}
-
-/* ═══════════════════════════════════════
-   REPORT GENERATOR
-═══════════════════════════════════════ */
-function generateReport(type) {
-  const reportCard = document.getElementById('report-output');
-  const reportTitle = document.getElementById('report-title');
-  const reportBody = document.getElementById('report-body');
-  reportCard.style.display = 'block';
-
-  const reports = {
-    inventory: {
-      title: '📦 Inventory Status Report — ' + new Date().toLocaleDateString(),
-      body: () => {
-        const rows = DB.inventory.map(it => {
-          const val = (it.qty * it.cost).toFixed(2);
-          const status = it.qty <= it.reorder ? '<span class="badge badge-red">Low Stock</span>' : '<span class="badge badge-green">OK</span>';
-          return `<tr><td><code style="font-family:var(--font-mono);color:var(--accent)">${it.sku}</code></td><td>${it.name}</td><td>${it.cat}</td><td style="font-family:var(--font-mono)">${it.qty}</td><td style="font-family:var(--font-mono)">${it.reorder}</td><td>$${it.cost}</td><td style="color:var(--accent);font-family:var(--font-mono)">$${val}</td><td>${status}</td></tr>`;
-        }).join('');
-        const total = DB.inventory.reduce((s, i) => s + i.qty * i.cost, 0);
-        return `<table><thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Qty</th><th>Reorder</th><th>Unit Cost</th><th>Total Value</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table><div style="padding:16px;text-align:right;font-family:var(--font-mono);color:var(--accent);font-size:14px;border-top:1px solid var(--border)">Total Inventory Value: $${total.toLocaleString('en-US',{minimumFractionDigits:2})}</div>`;
-      }
-    },
-    supplier: {
-      title: '🏭 Supplier Performance Report — ' + new Date().toLocaleDateString(),
-      body: () => {
-        const rows = DB.suppliers.map(s => `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.cat}</td><td>${s.region}</td><td style="color:var(--accent4)">${'★'.repeat(Math.floor(s.rating))} ${s.rating}</td><td style="font-family:var(--font-mono)">${s.lead}d</td><td><span class="badge ${s.status==='Active'?'badge-green':'badge-yellow'}">${s.status}</span></td></tr>`).join('');
-        return `<table><thead><tr><th>ID</th><th>Supplier</th><th>Category</th><th>Region</th><th>Rating</th><th>Lead Time</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
-      }
-    },
-    delivery: {
-      title: '🚚 Delivery & Fulfillment Report — ' + new Date().toLocaleDateString(),
-      body: () => {
-        const statusCounts = {};
-        DB.orders.forEach(o => { statusCounts[o.status] = (statusCounts[o.status]||0)+1; });
-        const rows = DB.orders.map(o => {
-          const stMap = {'Delivered':'badge-green','In Transit':'badge-blue','Dispatched':'badge-orange','Processing':'badge-gray','Delayed':'badge-red'};
-          return `<tr><td>${o.id}</td><td>${o.cust}</td><td>${o.item}</td><td>${o.carrier}</td><td><span class="badge ${stMap[o.status]||'badge-gray'}">${o.status}</span></td><td>${o.eta}</td><td style="color:var(--accent);font-family:var(--font-mono)">$${o.val.toLocaleString()}</td></tr>`;
-        }).join('');
-        const rev = DB.orders.reduce((s,o)=>s+o.val,0);
-        return `<table><thead><tr><th>Order ID</th><th>Customer</th><th>Item</th><th>Carrier</th><th>Status</th><th>ETA</th><th>Value</th></tr></thead><tbody>${rows}</tbody></table><div style="padding:16px;text-align:right;font-family:var(--font-mono);color:var(--accent);font-size:14px;border-top:1px solid var(--border)">Total Order Value: $${rev.toLocaleString()}</div>`;
-      }
-    },
-    financial: {
-      title: '💰 Financial Summary Report — ' + new Date().toLocaleDateString(),
-      body: () => {
-        const inv = DB.inventory.reduce((s,i)=>s+i.qty*i.cost,0);
-        const rev = DB.orders.reduce((s,o)=>s+o.val,0);
-        return `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding:16px">
-          <div style="background:var(--surface2);border-radius:8px;padding:16px;border:1px solid var(--border)"><div style="color:var(--muted);font-size:11px;font-family:var(--font-mono);text-transform:uppercase;margin-bottom:8px">Inventory Value</div><div style="font-family:var(--font-head);font-size:24px;color:var(--accent)">$${inv.toLocaleString('en-US',{minimumFractionDigits:2})}</div></div>
-          <div style="background:var(--surface2);border-radius:8px;padding:16px;border:1px solid var(--border)"><div style="color:var(--muted);font-size:11px;font-family:var(--font-mono);text-transform:uppercase;margin-bottom:8px">Order Revenue</div><div style="font-family:var(--font-head);font-size:24px;color:var(--accent3)">$${rev.toLocaleString()}</div></div>
-          <div style="background:var(--surface2);border-radius:8px;padding:16px;border:1px solid var(--border)"><div style="color:var(--muted);font-size:11px;font-family:var(--font-mono);text-transform:uppercase;margin-bottom:8px">Gross Margin Est.</div><div style="font-family:var(--font-head);font-size:24px;color:var(--accent4)">38.2%</div></div>
-        </div>
-        <div style="padding:0 16px 16px;color:var(--muted);font-size:12px">Note: Figures represent current snapshot. Full P&L reconciliation requires ERP integration.</div>`;
-      }
-    },
-    lowstock: {
-      title: '⚠️ Low Stock Alert Report — ' + new Date().toLocaleDateString(),
-      body: () => {
-        const items = DB.inventory.filter(i => i.qty <= i.reorder);
-        if (!items.length) return '<div style="padding:24px;text-align:center;color:var(--accent)">✅ All items are above reorder levels.</div>';
-        const rows = items.map(it => {
-          const deficit = it.reorder - it.qty;
-          return `<tr><td><code style="font-family:var(--font-mono);color:var(--accent)">${it.sku}</code></td><td>${it.name}</td><td>${it.cat}</td><td style="font-family:var(--font-mono)">${it.qty}</td><td style="font-family:var(--font-mono)">${it.reorder}</td><td style="color:var(--danger);font-family:var(--font-mono)">-${deficit}</td><td style="color:var(--warning)">$${(deficit*it.cost).toFixed(2)} to restock</td></tr>`;
-        }).join('');
-        return `<table><thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Current Qty</th><th>Reorder Level</th><th>Deficit</th><th>Est. Reorder Cost</th></tr></thead><tbody>${rows}</tbody></table>`;
-      }
-    },
-    overview: {
-      title: '📈 Executive Overview — Q2 2026',
-      body: () => {
-        return `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px">
-          ${[
-            ['Total SKUs',DB.inventory.length,'var(--accent)'],
-            ['Active Suppliers',DB.suppliers.filter(s=>s.status==='Active').length,'var(--accent3)'],
-            ['Total Orders',DB.orders.length,'var(--accent4)'],
-            ['Fulfilled Orders',DB.orders.filter(o=>o.status==='Delivered').length,'var(--accent2)'],
-          ].map(([l,v,c])=>`<div style="background:var(--surface2);border-radius:8px;padding:16px;border:1px solid var(--border);text-align:center"><div style="font-family:var(--font-head);font-size:28px;color:${c}">${v}</div><div style="color:var(--muted);font-size:11px;font-family:var(--font-mono);text-transform:uppercase;margin-top:6px">${l}</div></div>`).join('')}
-        </div>
-        <div style="padding:16px;border-top:1px solid var(--border)">
-          <div style="font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:12px">Key Highlights</div>
-          <div style="display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:13px;line-height:1.6">
-            <div>✅ Inventory fill rate maintained above 95% for three consecutive months.</div>
-            <div>✅ Average supplier rating improved to ${(DB.suppliers.reduce((s,x)=>s+x.rating,0)/DB.suppliers.length).toFixed(1)} — up 0.3 points from Q1.</div>
-            <div>⚠️ ${DB.inventory.filter(i=>i.qty<=i.reorder).length} SKUs are below reorder threshold — procurement action required.</div>
-            <div>📈 Order volume up 18% month-over-month. On-time delivery rate at ${Math.round(DB.orders.filter(o=>o.status==='Delivered').length/DB.orders.length*100)}%.</div>
-          </div>
-        </div>`;
-      }
-    }
-  };
-
-  const r = reports[type];
-  reportTitle.textContent = r.title;
-  reportBody.innerHTML = r.body();
-  reportCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  showAlert(`${r.title.split('—')[0].trim()} generated!`);
-}
-
-function printReport() {
-  const content = document.getElementById('report-body').innerHTML;
-  const w = window.open('', '_blank');
-  w.document.write(`<html><head><title>ChainFlow Report</title><style>body{font-family:sans-serif;padding:24px;color:#333}table{width:100%;border-collapse:collapse}th{background:#f5f5f5;padding:10px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:0.5px}td{padding:10px;border-bottom:1px solid #eee;font-size:13px}.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}</style></head><body>${content}</body></html>`);
-
-w.document.close();
-w.print();
-}
-
-/* ═══════════════════════════════════════
-INIT
-═══════════════════════════════════════ */
-function initAll() {
-renderInventory();
-renderSuppliers();
-renderOrders();
-setTimeout(() => {
-buildInventoryCharts();
-buildSupplierCharts();
-buildOrderCharts();
-buildReportCharts();
-}, 100);
-}
+  let CHARTS = {};
+  function showAlert(msg, type='success') { let bar = document.getElementById('alert-bar'); let el = document.createElement('div'); el.className = `alert alert-${type}`; el.innerHTML = msg; bar.appendChild(el); setTimeout(() => el.remove(), 3000); }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function filterTable(tableId, query) { document.querySelectorAll(`#${tableId} tr`).forEach(r => { r.style.display = r.textContent.toLowerCase().includes(query.toLowerCase()) ? '' : 'none'; }); }
+  function switchTab(tab) { document.querySelectorAll('.panel').forEach(p => p.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); document.getElementById(`tab-${tab}`).classList.add('active'); document.querySelector(`[data-tab="${tab}"]`).classList.add('active'); }
+  function renderInventory() { let tb = document.getElementById('inv-table'); tb.innerHTML = DB.inventory.map((it, i) => { let low = it.qty <= it.reorder; let pct = Math.min(100, (it.qty/(it.reorder*3))*100); let statusBadge = low ? '<span class="badge badge-red">Low Stock</span>' : '<span class="badge badge-green">OK</span>'; return `<tr><td><code>${it.sku}</code></td><td><strong>${it.name}</strong></td><td>${it.cat}</td><td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${low?'var(--danger)':'var(--accent)'}"></div></div><span>${it.qty}</span></div></td><td>${it.reorder}</td><td>${statusBadge}</td><td>$${it.cost.toFixed(2)}</td><td>${it.loc}</td><td><button class="btn btn-secondary btn-sm" onclick="editInv(${i})">Edit</button></td></tr>`; }).join(''); let totalVal = DB.inventory.reduce((s,i)=>s+i.qty*i.cost,0); document.getElementById('kpi-skus').innerText = DB.inventory.length; document.getElementById('kpi-inv-value').innerText = '$'+(totalVal/1000).toFixed(1)+'K'; document.getElementById('kpi-low-stock').innerText = DB.inventory.filter(i=>i.qty<=i.reorder).length; }
+  function addInventory() { let name=document.getElementById('inv-name').value; if(!name) return showAlert('Name required','error'); DB.inventory.push({sku:document.getElementById('inv-sku').value||'SKU-'+Date.now(),name,cat:document.getElementById('inv-cat').value,qty:+document.getElementById('inv-qty').value||0,reorder:+document.getElementById('inv-reorder').value||0,cost:+document.getElementById('inv-cost').value||0,loc:document.getElementById('inv-loc').value||'WH'}); renderInventory(); updateInvCharts(); closeModal('add-inventory-modal'); showAlert(`${name} added`); }
+  function editInv(i){ let newQty=prompt('Update quantity', DB.inventory[i].qty); if(newQty && !isNaN(newQty)){ DB.inventory[i].qty=+newQty; renderInventory(); updateInvCharts(); showAlert('Quantity updated'); } }
+  function renderSuppliers() { let tb = document.getElementById('supplier-table'); tb.innerHTML = DB.suppliers.map((s,i)=>`<tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.contact}</td><td><span class="badge badge-blue">${s.cat}</span></td><td>${'★'.repeat(Math.floor(s.rating))} ${s.rating}</td><td>${s.lead}d</td><td><span class="badge badge-green">${s.status}</span></td><td><button class="btn btn-secondary btn-sm" onclick="editSupplier(${i})">Edit</button></td></tr>`).join(''); document.getElementById('kpi-suppliers').innerText = DB.suppliers.filter(s=>s.status==='Active').length; document.getElementById('kpi-avg-rating').innerText = (DB.suppliers.reduce((a,b)=>a+b.rating,0)/DB.suppliers.length).toFixed(1); document.getElementById('kpi-open-pos').innerText = '6'; }
+  function addSupplier(){ let name=document.getElementById('sup-name').value; if(!name) return showAlert('Company required','error'); DB.suppliers.push({id:'SUP-'+String(DB.suppliers.length+1).padStart(3,'0'),name,contact:document.getElementById('sup-contact').value||'N/A',cat:document.getElementById('sup-cat').value,rating:4.0,lead:+document.getElementById('sup-lead').value||7,status:'Active'}); renderSuppliers(); updateSupplierCharts(); closeModal('add-supplier-modal'); showAlert(`${name} added`); }
+  function editSupplier(i){ let nr=prompt('New rating (1-5)', DB.suppliers[i].rating); if(nr && nr>=1 && nr<=5){ DB.suppliers[i].rating=+nr; renderSuppliers(); updateSupplierCharts(); } }
+  function renderOrders() { let tb = document.getElementById('order-table'); tb.innerHTML = DB.orders.map((o,i)=>{ let cls = {Delivered:'badge-green','In Transit':'badge-blue'}[o.status]||'badge-gray'; return `<tr><td>${o.id}</td><td>${o.cust}</td><td>${o.item}</td><td>${o.qty}</td><td><span class="badge ${cls}">${o.status}</span></td><td>${o.carrier}</td><td>${o.eta}</td><td>$${o.val.toLocaleString()}</td><td><button class="btn btn-secondary btn-sm" onclick="updateOrderStatus(${i})">Update</button></td></tr>`; }).join(''); let delivered = DB.orders.filter(o=>o.status==='Delivered').length; document.getElementById('kpi-orders').innerText = DB.orders.length; document.getElementById('kpi-ontime').innerText = delivered ? Math.round((delivered/DB.orders.length)*100)+'%' : '0%'; document.getElementById('kpi-transit').innerText = DB.orders.filter(o=>o.status==='In Transit').length; }
+  function addOrder(){ let cust=document.getElementById('ord-cust').value; if(!cust) return showAlert('Customer required','error'); DB.orders.push({id:'ORD-'+Date.now(),cust,item:document.getElementById('ord-item').value||'Item',qty:+document.getElementById('ord-qty').value||1,status:'Processing',carrier:'Standard',eta:'2026-06-01',val:+document.getElementById('ord-val').value||0}); renderOrders(); updateOrderCharts(); closeModal('add-order-modal'); showAlert('Order placed'); }
+  function addDelivery(){ let id=document.getElementById('del-ordid').value; let idx=DB.orders.findIndex(o=>o.id===id); if(idx>=0){ DB.orders[idx].status=document.getElementById('del-status').value; renderOrders(); updateOrderCharts(); closeModal('add-delivery-modal'); showAlert(`Delivery logged for ${id}`); } else showAlert('Order not found','error'); }
+  function updateOrderStatus(i){ let statuses=['Processing','In Transit','Delivered']; let cur=DB.orders[i].status; let next=statuses[(statuses.indexOf(cur)+1)%statuses.length]; DB.orders[i].status=next; renderOrders(); updateOrderCharts(); }
+  function makeChart(id,type,data,opts={}){ if(CHARTS[id]) CHARTS[id].destroy(); let ctx=document.getElementById(id); if(ctx) CHARTS[id]=new Chart(ctx,{type,data,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8891a8',font:{size:10}}}},...opts}}); }
+  function updateInvCharts(){ let cats=[...new Set(DB.inventory.map(i=>i.cat))]; let qtyData=cats.map(c=>DB.inventory.filter(i=>i.cat===c).reduce((s,i)=>s+i.qty,0)); let valData=cats.map(c=>DB.inventory.filter(i=>i.cat===c).reduce((s,i)=>s+i.qty*i.cost,0)); makeChart('chart-stock-bar','bar',{labels:cats,datasets:[{label:'Stock Qty',data:qtyData,backgroundColor:'#00e5a099',borderRadius:6}]}); makeChart('chart-stock-doughnut','doughnut',{labels:cats,datasets:[{data:valData,backgroundColor:['#00e5a0','#5b8fff','#f7c948','#ff6b35']}]}); }
+  function updateSupplierCharts(){ let labels=DB.suppliers.slice(0,3).map(s=>s.name); makeChart('chart-supplier-radar','radar',{labels:['Quality','Lead Time','Price'],datasets:labels.map((l,i)=>({label:l,data:[DB.suppliers[i]?.rating*20||60,70,80],borderColor:'#00e5a0'}))}); makeChart('chart-supplier-spend','bar',{labels:labels,datasets:[{label:'Spend ($K)',data:[120,95,70],backgroundColor:'#5b8fff'}]}); }
+  function updateOrderCharts(){ let days=Array.from({length:15},(_,i)=>`D${i+1}`); makeChart('chart-order-trend','line',{labels:days,datasets:[{label:'Orders',data:days.map(()=>Math.floor(Math.random()*12+5)),borderColor:'#ff6b35',tension:0.3}]}); let statusMap={}; DB.orders.forEach(o=>statusMap[o.status]=(statusMap[o.status]||0)+1); makeChart('chart-order-status','doughnut',{labels:Object.keys(statusMap),datasets:[{data:Object.values(statusMap),backgroundColor:['#00e5a0','#5b8fff','#f7c948']}]}); }
+  function buildReportCharts(){ makeChart('chart-cost-rev','bar',{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Revenue ($K)',data:[210,185,240,268,295,284],backgroundColor:'#00e5a099'},{label:'Cost ($K)',data:[158,140,175,192,210,195],backgroundColor:'#5b8fff88'}]}); makeChart('chart-category-spend','bar',{labels:['Electronics','Raw','Packaging'],datasets:[{label:'Spend ($K)',data:[480,320,85],backgroundColor:'#f7c948'}]}); }
+  function generateReport(type){ let out=document.getElementById('report-output'); let title=document.getElementById('report-title'); let body=document.getElementById('report-body'); out.style.display='block'; if(type==='inventory'){ title.innerText='Inventory Report'; body.innerHTML=`<table><tr><th>SKU</th><th>Qty</th><th>Value</th></tr>${DB.inventory.map(i=>`<tr><td>${i.sku}</td><td>${i.qty}</td><td>$${(i.qty*i.cost).toFixed(2)}</td></tr>`).join('')}></table><p>Total: $${DB.inventory.reduce((s,i)=>s+i.qty*i.cost,0).toFixed(2)}</p>`; } else if(type==='supplier'){ title.innerText='Supplier Performance'; body.innerHTML=`<table><tr><th>Supplier</th><th>Rating</th><th>Lead Time</th></tr>${DB.suppliers.map(s=>`<tr><td>${s.name}</td><td>${s.rating}</td><td>${s.lead}d</td></tr>`).join('')}></table>`; } else if(type==='delivery'){ title.innerText='Delivery Report'; body.innerHTML=`<table><tr><th>Order</th><th>Status</th><th>ETA</th></tr>${DB.orders.map(o=>`<tr><td>${o.id}</td><td>${o.status}</td><td>${o.eta}</td></tr>`).join('')}></table>`; } else if(type==='financial'){ let invVal=DB.inventory.reduce((s,i)=>s+i.qty*i.cost,0); let rev=DB.orders.reduce((s,o)=>s+o.val,0); title.innerText='Financial Snapshot'; body.innerHTML=`<p>Inventory Value: $${invVal.toFixed(2)}</p><p>Order Revenue: $${rev.toFixed(2)}</p>`; } else if(type==='lowstock'){ let low=DB.inventory.filter(i=>i.qty<=i.reorder); title.innerText='Low Stock Alerts'; body.innerHTML=low.length?`<table><tr><th>Item</th><th>Stock</th><th>Reorder</th></tr>${low.map(i=>`<tr><td>${i.name}</td><td>${i.qty}</td><td>${i.reorder}</td></tr>`).join('')}></table>`:'<p>No low stock items</p>'; } else { title.innerText='Executive Overview'; body.innerHTML=`<div>Active SKUs: ${DB.inventory.length}<br>Suppliers: ${DB.suppliers.length}<br>Orders: ${DB.orders.length}</div>`; } }
+  function printReport(){ let w=window.open(); w.document.write(`<html><head><title>ChainFlow Report</title><style>body{font-family:sans-serif;padding:20px} table{border-collapse:collapse;width:100%} td,th{padding:8px;border-bottom:1px solid #ccc}</style></head><body>${document.getElementById('report-body').innerHTML}</body></html>`); w.print(); }
+  function doLogin(){ let u=document.getElementById('login-user').value, p=document.getElementById('login-pass').value; if(u==='admin' && p==='admin123'){ document.getElementById('login-screen').style.display='none'; document.getElementById('app').style.display='flex'; document.getElementById('user-display').innerText='Admin'; document.getElementById('user-avatar').innerText='A'; initAll(); } else showAlert('Invalid credentials','error'); }
+  function doLogout(){ document.getElementById('app').style.display='none'; document.getElementById('login-screen').style.display='flex'; }
+  function initAll(){ renderInventory(); renderSuppliers(); renderOrders(); updateInvCharts(); updateSupplierCharts(); updateOrderCharts(); buildReportCharts(); }
+  document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
 </script>
-
 </body>
 </html>
